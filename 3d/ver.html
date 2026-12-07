@@ -181,7 +181,9 @@ function build(parts) {
   const cs = parts.cs.geometry.attributes.position; let csOs = null, csD = null; for (let i = 0; i < cs.count; i++) { const p = V(cs.getX(i), cs.getY(i), cs.getZ(i)); if (!csOs || p.x < csOs.x) csOs = p; if (!csD || p.x > csD.x) csD = p; }
   const HIS = sept(.02, -.25, .35);
   // nodos gemelos: el anterior queda anterosuperior (lejos del posterior, que está junto al ostium del SC)
-  const AVN = sc.twin ? csOs.clone().lerp(HIS, .75).add(ax.clone().multiplyScalar(.35)).add(V(0, 0, .25)) : csOs.clone().lerp(tvC, .45).add(ax.clone().multiplyScalar(.12));
+  // el nodo compacto queda pegado al His (vértice del triángulo de Koch): trayecto del His corto
+  const AVN0 = csOs.clone().lerp(tvC, .45).add(ax.clone().multiplyScalar(.12));
+  const AVN = sc.twin ? csOs.clone().lerp(HIS, .75).add(ax.clone().multiplyScalar(.35)).add(V(0, 0, .25)) : HIS.clone().lerp(AVN0, .38);
   const svc = parts.svc.geometry.attributes.position; let svcLow = null; for (let i = 0; i < svc.count; i++) { const p = V(svc.getX(i), svc.getY(i), svc.getZ(i)); if (!svcLow || p.y < svcLow.y) svcLow = p; }
   const SAN = near(svcLow.clone().add(V(0, -.15, .25))), TIP = near(sept(.95, -1.5, -.45));
   let raL = null; for (const p of samp) if (h(p) > .2 && h(p) < .8 && (!raL || p.x < raL.x)) raL = p;

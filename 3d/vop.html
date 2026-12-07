@@ -156,8 +156,9 @@ function build(parts) {
   const near = q => { let b = samp[0], bd = 1e9; for (const p of samp) { const d = p.distanceToSquared(q); if (d < bd) { bd = d; b = p; } } return b; };
   // hitos
   const cs = parts.cs.geometry.attributes.position; let csOs = null; for (let i = 0; i < cs.count; i++) { const p = V(cs.getX(i), cs.getY(i), cs.getZ(i)); if (!csOs || p.x < csOs.x) csOs = p; }
-  AVN = csOs.clone().lerp(tvC, .45).add(ax.clone().multiplyScalar(.12));
   HIS = sept(.02, -.25, .35);
+  // el nodo compacto queda pegado al His (vértice del triángulo de Koch): trayecto del His corto
+  AVN = HIS.clone().lerp(csOs.clone().lerp(tvC, .45).add(ax.clone().multiplyScalar(.12)), .38);
   const svc = parts.svc.geometry.attributes.position; let svcLow = null; for (let i = 0; i < svc.count; i++) { const p = V(svc.getX(i), svc.getY(i), svc.getZ(i)); if (!svcLow || p.y < svcLow.y) svcLow = p; }
   SAN = near(svcLow.clone().add(V(0, -.15, .25)));
 
