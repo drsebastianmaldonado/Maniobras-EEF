@@ -281,7 +281,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #visor .vbox{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:flex-start;touch-action:pan-x pan-y}
 #visor .vbox img{display:block;margin:auto;max-width:none;background:#fff}
 #accBack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;border:0;border-radius:999px;padding:10px 18px;font:600 14px system-ui,sans-serif;background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
-#accBack[hidden]{display:none}body:has(#accBack:not([hidden])){padding-bottom:64px}
+#accBack[hidden]{display:none}.solo > details:not([open]){display:none}section.solo > :not(#arrList):not(#fichas){display:none}body:has(#accBack:not([hidden])){padding-bottom:64px}
 </style>
 <script data-goatcounter="https://maniobras-eef.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>/* estadísticas (GoatCounter, sin cookies): visitas, instalaciones, aperturas como app y fichas abiertas */
@@ -443,7 +443,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 310;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 311;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -2440,6 +2440,7 @@ let accOpen = null, accY = 0, accMute = false;
 const accSegH = () => document.querySelector('.seg').offsetHeight + 16;
 function accClose(back) {
   const d = accOpen; accOpen = null; $('#accBack').hidden = true;
+  document.querySelectorAll('.solo').forEach(x => x.classList.remove('solo'));
   if (d && document.contains(d) && d.open) { accMute = true; d.open = false; accMute = false; }
   if (back && history.state && history.state.acc) history.back();
   scrollTo({ top: accY });
@@ -2450,7 +2451,7 @@ document.addEventListener('toggle', e => {
   if (d.open) {
     if (!accOpen || !document.contains(accOpen)) accY = scrollY;
     accMute = true; par.querySelectorAll(':scope > details[open]').forEach(x => { if (x !== d) x.open = false; }); accMute = false;
-    accOpen = d;
+    accOpen = d; par.classList.add('solo'); par.closest('section').classList.add('solo');
     if (history.state && history.state.acc) history.replaceState({ acc: d.id }, ''); else history.pushState({ acc: d.id }, '');
     $('#accBack').hidden = false;
     requestAnimationFrame(() => scrollTo({ top: d.getBoundingClientRect().top + scrollY - accSegH() }));
