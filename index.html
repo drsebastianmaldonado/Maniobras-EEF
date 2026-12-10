@@ -463,7 +463,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 319;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 320;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -2514,12 +2514,15 @@ function calc() {
   if (has('ahatr', 'ahsvt')) { const x = d.ahatr - d.ahsvt; row(x < 20 ? 'av' : x > 40 ? 'nod' : 'gray', sg(x), 'ΔAH = AH estimulación auricular − AH TSV', x < 20 ? 'La aurícula está en el circuito: PJRT' : x > 40 ? 'Circuito superior intranodal: TRNAV o NFRT' : 'Zona gris (20–40 ms)'); }
   if (has('ahsvt', 'ahrs')) { const x = d.ahsvt - d.ahrs; row(x < 0 ? 'nod' : 'gray', sg(x), 'AH TSV − AH ritmo sinusal', x < 0 ? 'AH de la TSV menor: seudointervalo (TRNAV / NFRT)' : 'No discrimina'); }
   $('#res').innerHTML = out.length ? out.join('') + `<p class="small" style="margin:4px 0 0">Los cortes no son infalibles: en las vías decrementales, el PPI, el SA−VA y el ΔHA pueden dar valores de TRNAV. Si son discordantes, priorizá la EV con His refractario y el encarrilamiento diferencial.</p>` : '<p class="small">Todavía no hay datos.</p>';
-  try { localStorage.setItem('mef_calc', JSON.stringify({ rp, d: Object.fromEntries(F.map(k => [k, $('#' + k).value])) })); } catch (e) {}
+  CV[rp] = Object.fromEntries(F.map(k => [k, $('#' + k).value]));
+  try { localStorage.setItem('mef_calc', JSON.stringify({ rp, d: CV })); } catch (e) {}
 }
 F.forEach(k => $('#' + k).addEventListener('input', calc));
-$('#rpSel').querySelectorAll('button').forEach(b => b.onclick = () => { rp = b.dataset.rp; $('#rpSel').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); calc(); });
+// cada RP (corto / largo) guarda sus propios valores: al cambiar, se cargan los del otro (vacío si no había)
+let CV = { corto: {}, largo: {} };
+$('#rpSel').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.rp === rp) return; CV[rp] = Object.fromEntries(F.map(k => [k, $('#' + k).value])); rp = b.dataset.rp; F.forEach(k => $('#' + k).value = CV[rp][k] || ''); $('#rpSel').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); calc(); });
 $('#clr').onclick = () => { F.forEach(k => $('#' + k).value = ''); calc(); };
-try { const s = JSON.parse(localStorage.getItem('mef_calc') || 'null'); if (s) { rp = s.rp || 'corto'; F.forEach(k => $('#' + k).value = s.d[k] || ''); $('#rpSel').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.rp === rp)); } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('mef_calc') || 'null'); if (s) { rp = s.rp || 'corto'; if (s.d && (s.d.corto || s.d.largo)) CV = { corto: s.d.corto || {}, largo: s.d.largo || {} }; else CV[rp] = s.d || {}; F.forEach(k => $('#' + k).value = CV[rp][k] || ''); $('#rpSel').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.rp === rp)); } } catch (e) {}
 
 // ---------- pestañas
 // Vista de revisión (#revision-N): el caso completo, con todas las respuestas, para revisar el contenido docente
