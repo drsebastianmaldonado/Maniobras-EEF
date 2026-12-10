@@ -115,7 +115,8 @@ h2.sec{margin:8px 4px -6px;font-size:13px;font-weight:700;letter-spacing:.07em;t
 #refpop{border:0;border-radius:16px;padding:16px;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.3)}
 #refpop::backdrop{background:rgba(0,0,0,.35)}#refpop p{margin:0 0 12px;line-height:1.45}#refpop .rpl{display:flex;gap:8px;flex-wrap:wrap}
 /* fichas */
-.filt{display:flex;flex-wrap:wrap;gap:6px}
+.pprog{padding:12px 16px}.pph{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pph span{font-size:13px;color:var(--ink2)}.pbar{height:8px;border-radius:99px;background:var(--line);margin:8px 0 6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--green);border-radius:99px}.pint{display:block;font-size:12px;color:var(--ink2);margin-top:4px}
+.filt{display:flex;flex-wrap:wrap;gap:6px}.sumt{flex:1}.favb{flex:none;appearance:none;border:0;background:none;font-size:22px;line-height:1;padding:6px;margin:-6px -4px -6px 0;color:var(--ink2);cursor:pointer}.favb.on{color:#e0a100}
 .filt button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink2);font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:6px 12px;cursor:pointer}
 .filt button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 details.ref{padding:0;overflow:hidden;overflow:clip}
@@ -312,6 +313,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <section class="panel" id="p-arr" hidden>
     <input type="search" id="arrQ" class="srch" placeholder="Buscar arritmia: TRNAV, PJRT, Mahaim, JET…" aria-label="Buscar arritmia" autocomplete="off">
     <p class="small" style="margin:-4px 4px 0">Qué hallazgos y maniobras confirman, apoyan o descartan cada mecanismo. Tocá una maniobra para ver cómo se hace.</p>
+    <div class="filt" id="arrFilt"></div>
     <div id="arrList" class="panel"></div>
   </section>
 
@@ -418,7 +420,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 307;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 308;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -1188,7 +1190,17 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function arrRows(xs, cls) {
   return `<ul class="hl ${cls}">${xs.map(x => `<li><span>${x[0]}</span><span class="hm">${x[1].split(' ').map(k => `<button class="ml" data-m="${k}">${M[k].t}</button>`).join('')}<span class="cit">${x[2].split(' ').map(r => REFS[r][0]).join(' · ')}</span></span></li>`).join('')}</ul>`;
 }
-let arrQ = '';
+let arrQ = '', arrFav = false;
+// favoritas: 'f:<ficha>' y 'a:<arritmia>', guardadas en este dispositivo
+let FAV = new Set(); try { FAV = new Set(JSON.parse(localStorage.getItem('mef_fav') || '[]')); } catch (e) {}
+const favBtn = k => `<button type="button" class="favb${FAV.has(k) ? ' on' : ''}" data-fav="${k}" aria-pressed="${FAV.has(k)}" aria-label="Favorita">${FAV.has(k) ? '★' : '☆'}</button>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fav]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const k = b.dataset.fav, on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k);
+  try { localStorage.setItem('mef_fav', JSON.stringify([...FAV])); } catch (e) {}
+  document.querySelectorAll(`[data-fav="${k}"]`).forEach(x => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = on ? '★' : '☆'; });
+}, true);
 // Esquemas de maniobras (figs/esq/<clave de M>.jpg) mostrados como miniaturas que abren la imagen completa.
 function esqStrip(keys) {
   const ks = [...new Set(keys || [])].filter(k => M[k]);
@@ -1212,8 +1224,10 @@ const animHome = k => { const f = Object.keys(ANIM_FOR).find(x => M[x] && ANIM_F
   if (f) return { f, n: M[f].t }; const a = Object.keys(ARR_ANIM).find(x => ARR_ANIM[x].includes(k)); return a ? { f: 'arr:' + a, n: ARR.find(r => r.id === a).n } : { f: k, n: k }; };   // animaciones dentro de la tarjeta de la arritmia
 function renderArr() {
   const q = norm(arrQ.trim());
-  const list = ARR.filter(a => !q || norm(a.n + ' ' + a.al).includes(q));
-  $('#arrList').innerHTML = list.length ? list.map(a => `<details class="card ref arr" id="a-${a.id}"${q && list.length <= 2 ? ' open' : ''}><summary><span class="sumt"><span>${a.n}</span><small>Diferencial: ${a.dif}</small></span></summary><div class="refb"><div class="shrow"><button type="button" class="shr" data-share="arritmia-${a.id}" data-st="${a.n.replace(/"/g, '&quot;')}">Compartir ↗</button></div>
+  const list = ARR.filter(a => (!q || norm(a.n + ' ' + a.al).includes(q)) && (!arrFav || FAV.has('a:' + a.id)));
+  $('#arrFilt').innerHTML = `<button type="button" data-af="0" class="${arrFav ? '' : 'on'}">Todas</button><button type="button" data-af="1" class="${arrFav ? 'on' : ''}">★ Favoritas</button>`;
+  $('#arrFilt').querySelectorAll('button').forEach(b => b.onclick = () => { arrFav = b.dataset.af === '1'; renderArr(); });
+  $('#arrList').innerHTML = list.length ? list.map(a => `<details class="card ref arr" id="a-${a.id}"${q && list.length <= 2 ? ' open' : ''}><summary><span class="sumt"><span>${a.n}</span><small>Diferencial: ${a.dif}</small></span>${favBtn('a:' + a.id)}</summary><div class="refb"><div class="shrow"><button type="button" class="shr" data-share="arritmia-${a.id}" data-st="${a.n.replace(/"/g, '&quot;')}">Compartir ↗</button></div>
     ${a.mec ? `<div class="box"><div class="bl">Cómo y por qué se reconoce</div><div class="mec">${a.mec}</div>${a.img ? `<figure class="real sim"><a href="${a.img}" target="_blank" rel="noopener"><img src="${a.img}" alt="Registro simulado" loading="lazy"></a><figcaption>${a.imgcap || ''} Registro simulado (no es un registro real). Tocá para ampliar.</figcaption></figure>` : ''}</div>` : ''}
     ${AESQ[a.id] ? `<div class="box"><div class="bl">Esquemas de las maniobras útiles</div>${esqStrip(AESQ[a.id])}<p class="small" style="margin:6px 0 0">Tocá un esquema para ampliarlo.</p></div>` : ''}
     ${animTabs((ARR_ANIM[a.id] || []).filter(k => window.ANIM_IDS && ANIM_IDS.includes(k)))}
@@ -1221,7 +1235,7 @@ function renderArr() {
     <div class="box"><div class="bl fav">Lo apoya</div>${arrRows(a.apoya, 'fav')}</div>
     <div class="box"><div class="bl no">Lo descarta</div>${arrRows(a.desc, 'no')}</div>
     ${a.trampa ? `<div class="box trap"><div class="bl">Ojo</div><p>${a.trampa}</p></div>` : ''}
-  </div></details>`).join('') : '<p class="small">No hay coincidencias. Probá con otro nombre (por ejemplo: TRNAV, PJRT, auricular, JET, antidrómica, Mahaim, rama-rama).</p>';
+  </div></details>`).join('') : arrFav ? '<p class="small">Todavía no marcaste favoritas: tocá la ☆ de una arritmia.</p>' : '<p class="small">No hay coincidencias. Probá con otro nombre (por ejemplo: TRNAV, PJRT, auricular, JET, antidrómica, Mahaim, rama-rama).</p>';
   bindMl($('#arrList'));
 }
 
@@ -1691,15 +1705,16 @@ const FIGK = { ecg: null, ecgReal: null, ecg2: null, ecg2t: null, basal: null, b
 const pCase = (c, f) => f ? Object.assign({}, c, FIGK, c.fase2) : c;
 const pSave = () => { try { localStorage.setItem('mef_prac', JSON.stringify(pState)); } catch (e) {} };
 function renderPracList() {
-  const ok = Object.values(pState).filter(x => x.ok).length;
-  $('#pracBody').innerHTML = `<div class="card" style="padding:14px 16px"><b>Cómo funciona</b><p class="small" style="margin:4px 0 0">Cada caso empieza con los hallazgos de la taquicardia. Elegí las maniobras que harías, en el orden que quieras, y cuando tengas el diagnóstico, decidilo. Al final ves qué maniobras eran clave y cuáles engañaban. Los casos 4, 5, 6, 8, 9 y 13 usan datos publicados; los demás son didácticos, con valores coherentes con los puntos de corte. Resueltos: ${ok} de ${PCASOS.length}.</p><p class="small" style="margin:4px 0 0;opacity:.6">Versión ${APPV}</p></div>` +
-    PCASOS.map((c, i) => { const st = pState[c.id]; return `<button class="card lcard" type="button" data-c="${i}"><span class="lic2" style="--c:${st ? (st.ok ? 'var(--green)' : 'var(--orange)') : 'var(--slate)'}">${st ? (st.ok ? 'Resuelto · ' + st.n + ' maniobras' : 'A revisar') : 'Caso ' + (i + 1)}</span><b>${c.t}</b><span>${c.p}</span></button>`; }).join('');
+  const ok = Object.values(pState).filter(x => x.ok).length, vs = Object.values(pState), nI = vs.reduce((t, x) => t + (x.i || 0), 0), nA = vs.reduce((t, x) => t + (x.a || 0), 0);
+  const prog = `<div class="card pprog"><div class="pph"><b>Mi progreso</b><span>${ok} de ${PCASOS.length} resueltos</span></div><div class="pbar"><i style="width:${Math.round(100 * ok / PCASOS.length)}%"></i></div><div class="small">${nI ? `${nI} intento${nI > 1 ? 's' : ''} · ${nA} acierto${nA !== 1 ? 's' : ''} (${Math.round(100 * nA / nI)}%).` : 'Todavía no respondiste ningún caso.'} Se guarda solo en este dispositivo.</div></div>`;
+  $('#pracBody').innerHTML = `<div class="card" style="padding:14px 16px"><b>Cómo funciona</b><p class="small" style="margin:4px 0 0">Cada caso empieza con los hallazgos de la taquicardia. Elegí las maniobras que harías, en el orden que quieras, y cuando tengas el diagnóstico, decidilo. Al final ves qué maniobras eran clave y cuáles engañaban. Los casos 4, 5, 6, 8, 9 y 13 usan datos publicados; los demás son didácticos, con valores coherentes con los puntos de corte.</p><p class="small" style="margin:4px 0 0;opacity:.6">Versión ${APPV}</p></div>` +
+    PCASOS.map((c, i) => { const st = pState[c.id]; return `<button class="card lcard" type="button" data-c="${i}"><span class="lic2" style="--c:${st ? (st.ok ? 'var(--green)' : 'var(--orange)') : 'var(--slate)'}">${st ? (st.ok ? 'Resuelto · ' + st.n + ' maniobras' : 'A revisar') : 'Caso ' + (i + 1)}</span><b>${c.t}</b><span>${c.p}</span>${st && st.i ? `<small class="pint">${st.i} intento${st.i > 1 ? 's' : ''} · ${st.a} acierto${st.a !== 1 ? 's' : ''}${st.f ? ' · último: ' + st.f : ''}</small>` : ''}</button>`; }).join('');
   $('#pracBody').querySelectorAll('[data-c]').forEach(b => b.onclick = () => startCase(+b.dataset.c));
   let cur = null; try { cur = JSON.parse(localStorage.getItem('mef_prac_cur') || 'null'); } catch (e) {}
   const ci = cur ? PCASOS.findIndex(c => c.id === cur.id) : -1;
   const top = ci >= 0 ? `<div class="card prow"><span>Tenés el <b>caso ${ci + 1}</b> sin terminar${cur.log && cur.log.length ? ` (${cur.log.length} maniobra${cur.log.length > 1 ? 's' : ''} elegida${cur.log.length > 1 ? 's' : ''})` : ''}.</span><button class="btn" type="button" id="pResume">Seguir</button></div>` : '';
   const bottom = ok || Object.keys(pState).length ? `<div class="prow2"><button class="btn" type="button" id="pReset">Borrar mi progreso</button></div>` : '';
-  $('#pracBody').insertAdjacentHTML('afterbegin', top); $('#pracBody').insertAdjacentHTML('beforeend', bottom);
+  $('#pracBody').insertAdjacentHTML('afterbegin', top + prog); $('#pracBody').insertAdjacentHTML('beforeend', bottom);
   if (ci >= 0) $('#pResume').onclick = () => resumeCase(cur);
   const rs = $('#pReset'); if (rs) rs.onclick = () => { if (!confirm('¿Borrar el progreso de todos los casos de práctica de este dispositivo?')) return; pState = {}; pSave(); try { localStorage.removeItem('mef_prac_cur'); } catch (e) {} renderPracList(); };
 }
@@ -1766,7 +1781,8 @@ function renderCase() {
     send.onclick = () => {
       if (!sel) return;
       pDone = sel; const okc = c.dx.includes(pDone);
-      pState[PCASOS[pCur].id] = pFase ? { ok: pPrev.ok && okc, n: pPrev.n + pLog.length } : { ok: okc, n: pLog.length }; pSave(); renderCase();
+      const pid = PCASOS[pCur].id, old = pState[pid] || {}, fin = !PCASOS[pCur].fase2 || pFase, okT = pFase ? pPrev.ok && okc : okc;
+      pState[pid] = Object.assign(pFase ? { ok: okT, n: pPrev.n + pLog.length } : { ok: okc, n: pLog.length }, { i: (old.i || 0) + (fin ? 1 : 0), a: (old.a || 0) + (fin && okT ? 1 : 0), f: fin ? new Date().toLocaleDateString('es-AR') : old.f }); pSave(); renderCase();
       scrollTo({ top: $('#pracBody .leaf').offsetTop - 70, behavior: 'smooth' });
     };
     $('#pDxBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2417,10 +2433,11 @@ document.addEventListener('toggle', e => {
 }, true);
 addEventListener('popstate', () => { if (accOpen && !(history.state && history.state.acc === accOpen.id)) accClose(false); });
 function renderFichas() {
-  $('#filt').innerHTML = [['all', 'Todas'], ...Object.entries(GRUPOS)].map(([k, t]) => `<button data-g="${k}" class="${grupo === k ? 'on' : ''}">${t}</button>`).join('');
+  $('#filt').innerHTML = [['all', 'Todas'], ['fav', '★ Favoritas'], ...Object.entries(GRUPOS)].map(([k, t]) => `<button data-g="${k}" class="${grupo === k ? 'on' : ''}">${t}</button>`).join('');
   $('#filt').querySelectorAll('button').forEach(b => b.onclick = () => { grupo = b.dataset.g; renderFichas(); });
-  $('#fichas').innerHTML = Object.entries(M).filter(([, m]) => grupo === 'all' || m.g === grupo).map(([k, m]) =>
-    `<details class="card ref" id="f-${k}"><summary><span class="sumt"><span><span class="tg ${m.g}">${GRUPOS[m.g]}</span>${m.t}</span><small>${m.s}</small></span></summary><div class="refb">${fichaHTML(k)}</div></details>`).join('');
+  const fl = Object.entries(M).filter(([k, m]) => grupo === 'all' || (grupo === 'fav' ? FAV.has('f:' + k) : m.g === grupo));
+  $('#fichas').innerHTML = !fl.length ? '<p class="small">Todavía no marcaste favoritas: tocá la ☆ de una maniobra.</p>' : fl.map(([k, m]) =>
+    `<details class="card ref" id="f-${k}"><summary><span class="sumt"><span><span class="tg ${m.g}">${GRUPOS[m.g]}</span>${m.t}</span><small>${m.s}</small></span>${favBtn('f:' + k)}</summary><div class="refb">${fichaHTML(k)}</div></details>`).join('');
 }
 
 // ---------- calculadora
