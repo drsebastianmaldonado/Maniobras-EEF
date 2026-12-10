@@ -198,6 +198,12 @@ ul.hl.ok li{border-color:var(--green)}ul.hl.fav li{border-color:var(--blue)}ul.h
 .lcard b{font-size:18px}
 .lcard span:not(.lic2){font-size:14px;color:var(--ink2)}
 .lcard i{font-style:normal;font-weight:700;font-size:14px;color:var(--blue)}
+#pracBody .lcard{border-left:5px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,var(--card)),var(--card) 75%);position:relative;padding-right:44px}
+#pracBody .lcard::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--c)}
+#pracBody .lcard b{color:var(--c)}
+.pprog{background:linear-gradient(135deg,color-mix(in srgb,var(--violet) 16%,var(--card)),color-mix(in srgb,var(--teal) 12%,var(--card)));border-left:5px solid var(--violet)}
+.pprog .pbar{background:color-mix(in srgb,var(--violet) 18%,var(--card))}.pprog .pbar i{background:linear-gradient(90deg,var(--teal),var(--green))}
+.pcomo{background:color-mix(in srgb,var(--teal) 9%,var(--card));border-left:5px solid var(--teal)}.pcomo summary{color:var(--teal)}
 .lic2{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 7px;color:#fff;background:var(--c)}
 figure{margin:0;display:flex;flex-direction:column;gap:6px}
 figcaption{font-size:13px;color:var(--ink2)}
@@ -453,7 +459,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 316;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 317;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -1745,7 +1751,7 @@ function renderPracList() {
   const ok = Object.values(pState).filter(x => x.ok).length, vs = Object.values(pState), nI = vs.reduce((t, x) => t + (x.i || 0), 0), nA = vs.reduce((t, x) => t + (x.a || 0), 0);
   const prog = `<div class="card pprog"><div class="pph"><b>Mi progreso</b><span>${ok} de ${PCASOS.length} resueltos</span></div><div class="pbar"><i style="width:${Math.round(100 * ok / PCASOS.length)}%"></i></div><div class="small">${nI ? `${nI} intento${nI > 1 ? 's' : ''} · ${nA} acierto${nA !== 1 ? 's' : ''} (${Math.round(100 * nA / nI)}%).` : 'Todavía no respondiste ningún caso.'} Se guarda solo en este dispositivo.</div></div>`;
   $('#pracBody').innerHTML = `<details class="card pcomo"${Object.keys(pState).length ? '' : ' open'}><summary>Cómo funciona</summary><p class="small" style="margin:4px 0 0">Cada caso empieza con los hallazgos de la taquicardia. Elegí las maniobras que harías, en el orden que quieras, y cuando tengas el diagnóstico, decidilo. Al final ves qué maniobras eran clave y cuáles engañaban. Los casos 4, 5, 6, 8, 9 y 13 usan datos publicados; los demás son didácticos, con valores coherentes con los puntos de corte.</p><p class="small" style="margin:4px 0 0;opacity:.6">Versión ${APPV}</p></details>` +
-    PCASOS.map((c, i) => { const st = pState[c.id]; return `<button class="card lcard" type="button" data-c="${i}"><span class="lic2" style="--c:${st ? (st.ok ? 'var(--green)' : 'var(--orange)') : 'var(--slate)'}">${st ? (st.ok ? 'Resuelto · ' + st.n + ' maniobras' : 'A revisar') : 'Sin resolver'}</span><b>Caso ${i + 1}</b><span>${c.p}</span>${st && st.i ? `<small class="pint">${st.i} intento${st.i > 1 ? 's' : ''} · ${st.a} acierto${st.a !== 1 ? 's' : ''}${st.f ? ' · último: ' + st.f : ''}</small>` : ''}</button>`; }).join('');
+    PCASOS.map((c, i) => { const st = pState[c.id]; return `<button class="card lcard" type="button" data-c="${i}" style="--c:${st ? (st.ok ? 'var(--green)' : 'var(--orange)') : 'var(--violet)'}"><span class="lic2" style="--c:${st ? (st.ok ? 'var(--green)' : 'var(--orange)') : 'var(--violet)'}">${st ? (st.ok ? 'Resuelto · ' + st.n + ' maniobras' : 'A revisar') : 'Sin resolver'}</span><b>Caso ${i + 1}</b><span>${c.p}</span>${st && st.i ? `<small class="pint">${st.i} intento${st.i > 1 ? 's' : ''} · ${st.a} acierto${st.a !== 1 ? 's' : ''}${st.f ? ' · último: ' + st.f : ''}</small>` : ''}</button>`; }).join('');
   $('#pracBody').querySelectorAll('[data-c]').forEach(b => b.onclick = () => startCase(+b.dataset.c));
   let cur = null; try { cur = JSON.parse(localStorage.getItem('mef_prac_cur') || 'null'); } catch (e) {}
   const ci = cur ? PCASOS.findIndex(c => c.id === cur.id) : -1;
