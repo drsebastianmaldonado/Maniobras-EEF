@@ -131,6 +131,9 @@ details.ref[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 .sumt{display:flex;flex-direction:column;gap:2px}
 .sumt small{font-weight:400;font-size:13px;color:var(--ink2)}
 .tg{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:2px;color:#fff}
+.arr{border-left:5px solid var(--ac)}.arr>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 10%,var(--card)),var(--card) 70%);border-radius:inherit}.arr[open]>summary{background:color-mix(in srgb,var(--ac) 12%,var(--card));border-radius:14px 14px 0 0}
+#arrFilt button[style]{border-color:color-mix(in srgb,var(--gc) 45%,var(--line));color:var(--gc)}#arrFilt button[style].on{background:var(--gc);border-color:var(--gc);color:#fff}
+.arr .box{border-left:3px solid color-mix(in srgb,var(--ac) 45%,transparent)}
 .tg.F{background:var(--green)}.tg.V{background:var(--rose)}.tg.A{background:var(--blue)}.tg.O{background:var(--slate)}.tg.C{background:var(--teal)}
 .refb{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px;font-size:15px}
 .ficha{display:flex;flex-direction:column;gap:12px}
@@ -446,7 +449,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 314;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 315;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -1216,7 +1219,10 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function arrRows(xs, cls) {
   return `<ul class="hl ${cls}">${xs.map(x => `<li><span>${x[0]}</span><span class="hm">${x[1].split(' ').map(k => `<button class="ml" data-m="${k}">${M[k].t}</button>`).join('')}<span class="cit">${x[2].split(' ').map(r => REFS[r][0]).join(' · ')}</span></span></li>`).join('')}</ul>`;
 }
-let arrQ = '', arrFav = false;
+let arrQ = '', arrFav = false, arrG = 'all';
+// grupos de arritmias: color y rótulo
+const ARR_GR = { nod: ['Nodal', 'var(--blue)'], via: ['Vía accesoria', 'var(--rose)'], nf: ['Nodofascicular', 'var(--violet)'], aur: ['Auricular', 'var(--orange)'], uni: ['Unión', 'var(--teal)'], ven: ['Ventricular', 'var(--red)'] };
+const ARR_G = { trnavt: 'nod', trnavbys: 'nod', trnava: 'nod', twin: 'nod', travs: 'via', travl: 'via', pjrt: 'via', antid: 'via', mahaim: 'via', fv: 'via', nfrt: 'nf', nvbys: 'nf', ta: 'aur', jet: 'uni', bbr: 'ven', tvf: 'ven', tvfus: 'ven', pm: 'ven', ma: 'ven' };
 // favoritas: 'f:<ficha>' y 'a:<arritmia>', guardadas en este dispositivo
 let FAV = new Set(); try { FAV = new Set(JSON.parse(localStorage.getItem('mef_fav') || '[]')); } catch (e) {}
 const favBtn = k => `<button type="button" class="favb${FAV.has(k) ? ' on' : ''}" data-fav="${k}" aria-pressed="${FAV.has(k)}" aria-label="Favorita">${FAV.has(k) ? '★' : '☆'}</button>`;
@@ -1250,10 +1256,11 @@ const animHome = k => { const f = Object.keys(ANIM_FOR).find(x => M[x] && ANIM_F
   if (f) return { f, n: M[f].t }; const a = Object.keys(ARR_ANIM).find(x => ARR_ANIM[x].includes(k)); return a ? { f: 'arr:' + a, n: ARR.find(r => r.id === a).n } : { f: k, n: k }; };   // animaciones dentro de la tarjeta de la arritmia
 function renderArr() {
   const q = norm(arrQ.trim());
-  const list = ARR.filter(a => (!q || norm(a.n + ' ' + a.al).includes(q)) && (!arrFav || FAV.has('a:' + a.id)));
-  $('#arrFilt').innerHTML = `<button type="button" data-af="0" class="${arrFav ? '' : 'on'}">Todas</button><button type="button" data-af="1" class="${arrFav ? 'on' : ''}">★ Favoritas</button>`;
-  $('#arrFilt').querySelectorAll('button').forEach(b => b.onclick = () => { arrFav = b.dataset.af === '1'; renderArr(); });
-  $('#arrList').innerHTML = list.length ? list.map(a => `<details class="card ref arr" id="a-${a.id}"${q && list.length <= 2 ? ' open' : ''}><summary><span class="sumt"><span>${a.n}</span><small>Diferencial: ${a.dif}</small></span>${favBtn('a:' + a.id)}</summary><div class="refb"><div class="shrow"><button type="button" class="shr" data-share="arritmia-${a.id}" data-st="${a.n.replace(/"/g, '&quot;')}">Compartir ↗</button></div>
+  const list = ARR.filter(a => (!q || norm(a.n + ' ' + a.al).includes(q)) && (arrG === 'all' || (arrG === 'fav' ? FAV.has('a:' + a.id) : ARR_G[a.id] === arrG)));
+  arrFav = arrG === 'fav';
+  $('#arrFilt').innerHTML = [['all', 'Todas'], ['fav', '★ Favoritas'], ...Object.entries(ARR_GR).map(([k, v]) => [k, v[0], v[1]])].map(([k, t, c]) => `<button type="button" data-ag="${k}" class="${arrG === k ? 'on' : ''}"${c ? ` style="--gc:${c}"` : ''}>${t}</button>`).join('');
+  $('#arrFilt').querySelectorAll('button').forEach(b => b.onclick = () => { arrG = b.dataset.ag; renderArr(); });
+  $('#arrList').innerHTML = list.length ? list.map(a => `<details class="card ref arr" id="a-${a.id}" style="--ac:${(ARR_GR[ARR_G[a.id]] || ['', 'var(--slate)'])[1]}"${q && list.length <= 2 ? ' open' : ''}><summary><span class="sumt"><span><span class="tg" style="background:var(--ac)">${(ARR_GR[ARR_G[a.id]] || [''])[0]}</span>${a.n}</span><small>Diferencial: ${a.dif}</small></span>${favBtn('a:' + a.id)}</summary><div class="refb"><div class="shrow"><button type="button" class="shr" data-share="arritmia-${a.id}" data-st="${a.n.replace(/"/g, '&quot;')}">Compartir ↗</button></div>
     ${a.mec ? `<div class="box"><div class="bl">Cómo y por qué se reconoce</div><div class="mec">${a.mec}</div>${a.img ? `<figure class="real sim"><a href="${a.img}" target="_blank" rel="noopener"><img src="${a.img}" alt="Registro simulado" loading="lazy"></a><figcaption>${a.imgcap || ''} Registro simulado (no es un registro real). Tocá para ampliar.</figcaption></figure>` : ''}</div>` : ''}
     ${AESQ[a.id] ? `<div class="box"><div class="bl">Esquemas de las maniobras útiles</div>${esqStrip(AESQ[a.id])}<p class="small" style="margin:6px 0 0">Tocá un esquema para ampliarlo.</p></div>` : ''}
     ${animTabs((ARR_ANIM[a.id] || []).filter(k => window.ANIM_IDS && ANIM_IDS.includes(k)))}
@@ -2667,7 +2674,7 @@ const SIX = (() => {
   return it;
 })();
 function openArr(id) {
-  tab('arr'); arrQ = ''; $('#arrQ').value = ''; renderArr();
+  tab('arr'); arrQ = ''; arrG = 'all'; $('#arrQ').value = ''; renderArr();
   const d = $('#a-' + id); if (!d) return; d.open = true; if (window.mountAnims) mountAnims(d);
   scrollTo({ top: d.getBoundingClientRect().top + scrollY - document.querySelector('.seg').offsetHeight - 20 });
 }
