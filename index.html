@@ -61,7 +61,7 @@ body{zoom:var(--fz,1);margin:0;background:var(--bg);color:var(--ink);font-family
   background:linear-gradient(165deg,color-mix(in srgb,var(--hc) 28%,var(--bg)),color-mix(in srgb,var(--hc) 5%,var(--bg)))}
 .hicon{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:#fff;background:linear-gradient(135deg,var(--hc),color-mix(in srgb,var(--hc) 62%,#000))}
 .hicon svg{width:20px;height:20px}
-.hero h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.2}.htxt{flex:1;min-width:0}.hauth{margin:2px 0 0;font-size:12.5px;line-height:1.35;color:var(--ink2)}.hauth a{color:var(--ink2);text-decoration:none;word-break:break-all}
+.hero h1{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;letter-spacing:-.02em;line-height:1.2}.htxt{flex:1;min-width:0}@media (max-width:440px){.hsrch span{display:none}.hsrch{width:38px;height:38px;padding:0;justify-content:center}}.hauth>*{display:block;overflow:hidden;text-overflow:ellipsis}.hauth{margin:1px 0 0;font-size:11.5px;line-height:1.3;white-space:nowrap;color:var(--ink2)}.hauth a{color:var(--ink2);text-decoration:none;}
 .about{margin:0 0 10px;text-align:center}
 .hero .sub{margin:0;color:var(--ink2);max-width:56ch}
 .seg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:var(--seg);padding:4px;border-radius:14px;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:5;box-shadow:var(--shadow);margin-top:12px}
@@ -82,9 +82,13 @@ h2.sec{margin:8px 4px -6px;font-size:13px;font-weight:700;letter-spacing:.07em;t
 .step .q{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.25;text-wrap:balance}
 .step .help{font-size:14px;color:var(--ink2);margin-top:-4px}
 .opts{display:flex;flex-direction:column;gap:8px}
-.opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
-  font:inherit;font-size:16px;font-weight:600;border-radius:14px;padding:12px 14px;cursor:pointer}
-.opt small{font-weight:400;font-size:13px;color:var(--ink2)}
+.opt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;appearance:none;border:1.5px solid color-mix(in srgb,var(--t) 35%,var(--line));border-left:5px solid var(--t);background:var(--card);color:var(--ink);
+  font:inherit;font-size:17px;font-weight:700;border-radius:14px;padding:14px 40px 14px 14px;cursor:pointer;box-shadow:0 2px 8px color-mix(in srgb,var(--t) 14%,transparent)}
+.opt::after{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:400;color:var(--t)}
+.opt small{font-weight:400;font-size:13.5px;color:var(--ink2);line-height:1.35}
+.opts{gap:10px}.step .help{font-size:13.5px}
+.hmw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:10px;border-top:1px dashed var(--line)}.hmw>span{width:100%;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.hmw .ml{font-size:12.5px}
+.disc{text-align:center;margin:18px 8px 4px;opacity:.8}.foot{margin-top:8px}.foot>.refb>*{margin-bottom:12px}.foot>summary{font-size:15px}
 .opt:active{opacity:.6}
 .opt:hover{border-color:var(--t)}
 .leaf{--t:var(--teal);padding:16px;display:flex;flex-direction:column;gap:12px;
@@ -140,7 +144,7 @@ td.dx{font-weight:700}
 .trap{background:color-mix(in srgb,var(--orange) 12%,var(--card))}
 .small{font-size:13px;color:var(--ink2)}
 .warnbox{background:color-mix(in srgb,var(--orange) 14%,var(--card));border-radius:14px;padding:12px 14px;font-size:14px}
-.ped{background:color-mix(in srgb,var(--teal) 14%,var(--card));border-radius:14px;padding:12px 14px;font-size:14px}
+.ped{background:color-mix(in srgb,var(--teal) 14%,var(--card));border-radius:14px;padding:10px 14px;font-size:13.5px}.ped summary{cursor:pointer}.ped p{margin:8px 0 2px}.pcomo summary{cursor:pointer;font-weight:700}.pcomo{padding:12px 16px}
 .refs{margin:0;padding-left:20px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}
 .refs b{color:var(--ink)}
 .casos{display:flex;flex-direction:column;gap:14px;background:color-mix(in srgb,var(--blue) 7%,var(--card))}
@@ -297,7 +301,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 <div class="wrap">
   <header class="hero">
     <div class="hicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l1.5-4 2 8 1.5-4h2"/><path d="M14 6v12M17 9v6M20 6v12"/></svg></div>
-    <div class="htxt"><h1>Maniobras en el EEF</h1><p class="hauth">Dr. Sebastián Maldonado<br>Electrofisiología pediátrica<br><a href="mailto:drsebastian.maldonado@gmail.com">drsebastian.maldonado@gmail.com</a></p></div>
+    <div class="htxt"><h1>Maniobras en el EEF</h1><p class="hauth"><span>Dr. Sebastián Maldonado</span><span>Electrofisiología pediátrica</span><a href="mailto:drsebastian.maldonado@gmail.com">drsebastian.maldonado@gmail.com</a></p></div>
     <button type="button" class="hsrch" id="srchBtn" aria-label="Buscar en toda la app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Buscar</span></button>
     <button type="button" class="hset" id="setBtn" aria-label="Apariencia: tema y tamaño de letra">Aa</button>
   </header>
@@ -313,7 +317,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
   <!-- ALGORITMO -->
   <section class="panel" id="p-algo">
-    <h2 class="sec">Pregunta actual</h2>
+    <h2 class="sec" id="curT">Paso 1</h2>
     <div id="cur"></div>
     <div class="ctrl" id="algoCtrl"></div>
     <h2 class="sec" id="trailT">Recorrido</h2>
@@ -330,7 +334,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
   <!-- MANIOBRAS -->
   <section class="panel" id="p-man" hidden>
-    <div class="ped"><b>En pediatría.</b> Casi todos los puntos de corte provienen de series de adultos. En niños pequeños, el corazón es más chico y las longitudes de ciclo más cortas: interpretá con cautela los valores cercanos al corte y apoyate en las maniobras cualitativas (respuesta A-V/A-A-V, fusión, EV con His refractario). La PJRT y la taquicardia de la unión son proporcionalmente más frecuentes que en el adulto.</div>
+    <details class="ped"><summary><b>En pediatría:</b> los cortes son casi todos de adultos</summary><p>Casi todos los puntos de corte provienen de series de adultos. En niños pequeños, el corazón es más chico y las longitudes de ciclo más cortas: interpretá con cautela los valores cercanos al corte y apoyate en las maniobras cualitativas (respuesta A-V/A-A-V, fusión, EV con His refractario). La PJRT y la taquicardia de la unión son proporcionalmente más frecuentes que en el adulto.</p></details>
     <div class="filt" id="filt"></div>
     <div id="fichas" class="panel"></div>
   </section>
@@ -408,6 +412,8 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
     </div>
   </section>
 
+  <p class="small disc">Material de consulta para profesionales; no reemplaza el juicio del electrofisiólogo.</p>
+  <details class="card ref foot" id="acerca"><summary><span class="sumt"><span>Acerca de la app</span><small>Sin conexión, fuentes y referencias, aviso</small></span></summary><div class="refb">
   <div class="warnbox">Material de consulta y formación para profesionales. Ninguna maniobra es infalible: el diagnóstico surge de integrar las observaciones basales y varias maniobras concordantes. No reemplaza el juicio del electrofisiólogo.</div>
 
   <div class="card offc" id="offc">
@@ -422,6 +428,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
   </details>
   <p class="small about">Maniobras del polígrafo para el diagnóstico diferencial de las taquicardias: cómo hacerlas, qué medir y cómo interpretarlas, con un algoritmo paso a paso. Para fellows y electrofisiólogos.</p>
   <p class="small" style="text-align:center;margin:0">Dr. Sebastián Maldonado · Electrofisiólogo infantil · <span id="verPie"></span></p>
+  </div></details>
 </div>
 
 <div id="toast" role="status"></div>
@@ -436,7 +443,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 309;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 310;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -1723,7 +1730,7 @@ const pSave = () => { try { localStorage.setItem('mef_prac', JSON.stringify(pSta
 function renderPracList() {
   const ok = Object.values(pState).filter(x => x.ok).length, vs = Object.values(pState), nI = vs.reduce((t, x) => t + (x.i || 0), 0), nA = vs.reduce((t, x) => t + (x.a || 0), 0);
   const prog = `<div class="card pprog"><div class="pph"><b>Mi progreso</b><span>${ok} de ${PCASOS.length} resueltos</span></div><div class="pbar"><i style="width:${Math.round(100 * ok / PCASOS.length)}%"></i></div><div class="small">${nI ? `${nI} intento${nI > 1 ? 's' : ''} · ${nA} acierto${nA !== 1 ? 's' : ''} (${Math.round(100 * nA / nI)}%).` : 'Todavía no respondiste ningún caso.'} Se guarda solo en este dispositivo.</div></div>`;
-  $('#pracBody').innerHTML = `<div class="card" style="padding:14px 16px"><b>Cómo funciona</b><p class="small" style="margin:4px 0 0">Cada caso empieza con los hallazgos de la taquicardia. Elegí las maniobras que harías, en el orden que quieras, y cuando tengas el diagnóstico, decidilo. Al final ves qué maniobras eran clave y cuáles engañaban. Los casos 4, 5, 6, 8, 9 y 13 usan datos publicados; los demás son didácticos, con valores coherentes con los puntos de corte.</p><p class="small" style="margin:4px 0 0;opacity:.6">Versión ${APPV}</p></div>` +
+  $('#pracBody').innerHTML = `<details class="card pcomo"${Object.keys(pState).length ? '' : ' open'}><summary>Cómo funciona</summary><p class="small" style="margin:4px 0 0">Cada caso empieza con los hallazgos de la taquicardia. Elegí las maniobras que harías, en el orden que quieras, y cuando tengas el diagnóstico, decidilo. Al final ves qué maniobras eran clave y cuáles engañaban. Los casos 4, 5, 6, 8, 9 y 13 usan datos publicados; los demás son didácticos, con valores coherentes con los puntos de corte.</p><p class="small" style="margin:4px 0 0;opacity:.6">Versión ${APPV}</p></details>` +
     PCASOS.map((c, i) => { const st = pState[c.id]; return `<button class="card lcard" type="button" data-c="${i}"><span class="lic2" style="--c:${st ? (st.ok ? 'var(--green)' : 'var(--orange)') : 'var(--slate)'}">${st ? (st.ok ? 'Resuelto · ' + st.n + ' maniobras' : 'A revisar') : 'Caso ' + (i + 1)}</span><b>${c.t}</b><span>${c.p}</span>${st && st.i ? `<small class="pint">${st.i} intento${st.i > 1 ? 's' : ''} · ${st.a} acierto${st.a !== 1 ? 's' : ''}${st.f ? ' · último: ' + st.f : ''}</small>` : ''}</button>`; }).join('');
   $('#pracBody').querySelectorAll('[data-c]').forEach(b => b.onclick = () => startCase(+b.dataset.c));
   let cur = null; try { cur = JSON.parse(localStorage.getItem('mef_prac_cur') || 'null'); } catch (e) {}
@@ -2386,10 +2393,12 @@ function renderAlgo() {
       <div class="q" style="font-size:16px">¿Lo tomás como diagnóstico, o seguís sospechando otro mecanismo por el contexto del paciente?</div>
       <div class="opts">${n.opts.map((o, i) => `<button class="opt${i ? '' : ' accept'}" data-i="${i}">${o.t}${o.s ? `<small>${o.s}</small>` : ''}</button>`).join('')}</div></div>`;
   } else {
-    h = `<div class="card step"><div class="q">${n.q}</div>${n.help ? `<div class="help">${n.help}</div>` : ''}${manBtns(n.man)}
-      <div class="opts">${n.opts.map((o, i) => `<button class="opt" data-i="${i}">${o.t}${o.s ? `<small>${o.s}</small>` : ''}</button>`).join('')}</div></div>`;
+    const mb = manBtns(n.man);
+    h = `<div class="card step"><div class="q">${n.q}</div>${n.help ? `<div class="help">${n.help}</div>` : ''}
+      <div class="opts">${n.opts.map((o, i) => `<button class="opt" data-i="${i}">${o.t}${o.s ? `<small>${o.s}</small>` : ''}</button>`).join('')}</div>${mb ? `<div class="hmw"><span>Fichas de ayuda</span>${mb}</div>` : ''}</div>`;
   }
   $('#cur').innerHTML = h;
+  $('#curT').textContent = n.leaf ? 'Resultado' : n.pre ? 'Paso ' + (path.length + 1) + ' · diagnóstico probable' : 'Paso ' + (path.length + 1);
   $('#algoCtrl').innerHTML = path.length ? `<button class="btn" id="back">← Paso anterior</button><button class="btn" id="reset">Empezar de nuevo</button>` : '';
   $('#trailT').hidden = !path.length;
   $('#trail').innerHTML = path.map((p, k) => { const q = N[p.id]; return `<button class="card done" data-k="${k}"><span class="n">${k + 1}</span><div><b>${strip(q.q)}</b><span>${q.opts[p.i].t}</span></div></button>`; }).reverse().join('');
