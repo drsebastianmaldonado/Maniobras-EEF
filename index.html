@@ -53,7 +53,7 @@ figure.real > a{display:block}
 /* zona táctil cómoda (≥ 36 px) en el celular */
 @media (pointer:coarse){.ml{min-height:36px}.anim .anc .btn{min-height:40px}}.anim .anf{min-height:2.6em;margin:8px 0 0}.anim .anver{margin-top:6px;min-height:3em}.anim .anver.on{border-left:4px solid var(--green);padding:4px 8px;background:var(--blue-soft);border-radius:6px}.anim .anver p{margin:0 0 4px}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;
+body{zoom:var(--fz,1);margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:18px}
 .card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);min-width:0}
@@ -238,6 +238,13 @@ dialog{border:0;padding:0;border-radius:20px;background:var(--bg);color:var(--in
 .hsrch{margin-left:auto;display:flex;align-items:center;gap:6px;appearance:none;border:1px solid color-mix(in srgb,var(--violet) 30%,transparent);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:36px}
 .hsrch svg{width:17px;height:17px}
 #sdlg{align-self:start;margin-top:10px}
+.hset{flex:none;appearance:none;border:1px solid color-mix(in srgb,var(--violet) 30%,transparent);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;width:38px;height:38px;border-radius:99px;cursor:pointer}
+#setdlg{align-self:start;margin-top:10px;width:min(380px,calc(100vw - 20px))}#setdlg .dlg{padding:16px}
+#setdlg h3{margin:0 0 12px;font-size:17px}#setdlg .bl{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);margin:14px 0 6px}
+.sopt{display:flex;gap:6px}.sopt button{flex:1;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;border-radius:12px;padding:10px 6px;cursor:pointer}
+.sopt button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.fzrow{display:flex;align-items:center;gap:10px}.fzrow button{width:52px;height:44px;flex:none;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;cursor:pointer}.fzrow span{flex:1;text-align:center;font-weight:700}
+#setdlg .fin{margin-top:16px;width:100%}
 #sq{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .sres .sg{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);margin:12px 4px 6px}
 .sres button{display:block;width:100%;text-align:left;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:10px 12px;border-radius:12px;margin:0 0 6px;cursor:pointer}
@@ -281,6 +288,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   var last='';function h(){var m=location.hash.match(/^#(ficha|arritmia)-([\w-]+)/);if(m&&m[0]!==last){last=m[0];gc('/'+m[1]+'/'+m[2],m[1]+' '+m[2]);}}
   addEventListener('hashchange',h);h();
 })();</script>
+<script>/* tema y tamaño de letra elegidos (se aplican antes de pintar) */
+try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  const z = +localStorage.getItem('mef_fz'); if (z) document.documentElement.style.setProperty('--fz', z); } catch (e) {}</script>
 <script src="anim-index.js"></script>
 </head>
 <body>
@@ -289,6 +299,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="hicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l1.5-4 2 8 1.5-4h2"/><path d="M14 6v12M17 9v6M20 6v12"/></svg></div>
     <div class="htxt"><h1>Maniobras en el EEF</h1><p class="hauth">Dr. Sebastián Maldonado<br>Electrofisiología pediátrica<br><a href="mailto:drsebastian.maldonado@gmail.com">drsebastian.maldonado@gmail.com</a></p></div>
     <button type="button" class="hsrch" id="srchBtn" aria-label="Buscar en toda la app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Buscar</span></button>
+    <button type="button" class="hset" id="setBtn" aria-label="Apariencia: tema y tamaño de letra">Aa</button>
   </header>
 
   <div class="seg" role="tablist">
@@ -416,11 +427,16 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <div id="toast" role="status"></div>
 <dialog id="refpop" aria-label="Referencia"><p id="rpT"></p><div class="rpl" id="rpL"></div></dialog>
 <dialog id="sdlg" aria-label="Buscar"><div class="dlg"><div class="dlgh"><input id="sq" type="search" placeholder="Buscar: PPI, Coumel, PJRT, Mahaim, 115…" autocomplete="off" enterkeyhint="search"><button class="btn" id="sX">Cerrar</button></div><div id="sres" class="sres"></div></div></dialog>
+<dialog id="setdlg" aria-label="Apariencia"><div class="dlg"><h3>Apariencia</h3>
+<div class="bl">Tema</div><div class="sopt" id="thSel"><button type="button" data-th="auto">Automático</button><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Oscuro</button></div>
+<p class="small" style="margin:6px 0 0">Automático sigue el modo del celular o la computadora.</p>
+<div class="bl">Tamaño de letra</div><div class="fzrow"><button type="button" id="fzM" aria-label="Letra más chica">A−</button><span id="fzV">100%</span><button type="button" id="fzP" aria-label="Letra más grande" style="font-size:20px">A+</button></div>
+<button type="button" class="btn fin" id="setX">Listo</button></div></dialog>
 <dialog id="dlg"><div class="dlg"><div class="dlgh"><h3 id="dlgT"></h3><button class="btn" id="dlgX">Cerrar</button></div><div id="dlgB"></div></div></dialog>
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 308;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 309;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -2516,6 +2532,27 @@ document.querySelectorAll('.seg button').forEach(b => b.onclick = () => tab(b.da
 const segH = () => document.documentElement.style.setProperty('--segH', (document.querySelector('.seg').offsetHeight + 10) + 'px');
 segH(); addEventListener('resize', segH);
 
+// apariencia: tema (automático, claro, oscuro) y tamaño de letra; se recuerdan en este dispositivo
+(() => {
+  const FZ = [0.9, 1, 1.1, 1.2, 1.3], R = document.documentElement;
+  const get = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const pinta = () => {
+    const th = get('mef_theme', 'auto'), z = +get('mef_fz', 1);
+    if (th === 'auto') delete R.dataset.theme; else R.dataset.theme = th;
+    R.style.setProperty('--fz', z);
+    $('#thSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.th === th));
+    $('#fzV').textContent = Math.round(z * 100) + '%';
+    $('#fzM').disabled = z <= FZ[0]; $('#fzP').disabled = z >= FZ[FZ.length - 1];
+    if (typeof segH === 'function') segH();
+  };
+  const paso = d => { const z = +get('mef_fz', 1), i = FZ.findIndex(x => Math.abs(x - z) < .01); put('mef_fz', FZ[Math.max(0, Math.min(FZ.length - 1, (i < 0 ? 1 : i) + d))]); pinta(); };
+  $('#thSel').querySelectorAll('button').forEach(b => b.onclick = () => { put('mef_theme', b.dataset.th); pinta(); });
+  $('#fzM').onclick = () => paso(-1); $('#fzP').onclick = () => paso(1);
+  $('#setBtn').onclick = () => { pinta(); $('#setdlg').showModal(); };
+  $('#setX').onclick = () => $('#setdlg').close();
+  $('#setdlg').addEventListener('click', e => { if (e.target.id === 'setdlg') $('#setdlg').close(); });
+  pinta();
+})();
 $('#refsAll').innerHTML = Object.keys(REFS).map(k => `<li>${refFull(k)}</li>`).join('');
 renderAlgo(); renderFichas(); renderArr(); calc();
 $('#arrQ').addEventListener('input', e => { arrQ = e.target.value; renderArr(); });
