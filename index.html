@@ -195,7 +195,12 @@ ul.hl.ok li{border-color:var(--green)}ul.hl.fav li{border-color:var(--blue)}ul.h
 figure{margin:0;display:flex;flex-direction:column;gap:6px}
 figcaption{font-size:13px;color:var(--ink2)}
 /* calculadora */
-.calc{padding:16px;display:flex;flex-direction:column;gap:14px}
+.calc{padding:16px;display:flex;flex-direction:column;gap:14px;border-top:5px solid var(--violet)}
+.cbox{background:color-mix(in srgb,var(--t) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--t) 35%,var(--line));border-left:5px solid var(--t)}
+.cbox>.bl{color:var(--t);display:flex;align-items:center;gap:8px;font-size:12.5px}.cn{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--t);color:#fff;font-size:12px;letter-spacing:0}
+.cbox .fld{color:var(--ink)}.cbox .fld input{background:var(--card);border-color:color-mix(in srgb,var(--t) 30%,var(--line))}.cbox .fld input:focus{border-color:var(--t);box-shadow:0 0 0 3px color-mix(in srgb,var(--t) 22%,transparent)}
+.cbox .fld input:not(:placeholder-shown){background:color-mix(in srgb,var(--t) 14%,var(--card));border-color:var(--t)}
+.cres{color:var(--violet)!important}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px 8px}
 .fld{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600;color:var(--ink2);line-height:1.25}
 .fld input{margin-top:auto}
@@ -207,10 +212,8 @@ figcaption{font-size:13px;color:var(--ink2)}
 .r .v{flex:none;min-width:74px;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
 .r .k{font-size:13px;color:var(--ink2)}
 .r .i{font-size:14px;font-weight:700}
-.r.av{border-left:4px solid var(--rose)}
-.r.nod{border-left:4px solid var(--blue)}
-.r.at{border-left:4px solid var(--orange)}
-.r.gray{border-left:4px solid var(--slate)}
+.r.av{--rc:var(--rose)}.r.nod{--rc:var(--blue)}.r.at{--rc:var(--orange)}.r.gray{--rc:var(--slate)}
+.r.av,.r.nod,.r.at,.r.gray{border-left:5px solid var(--rc);background:color-mix(in srgb,var(--rc) 11%,var(--card))}.r.av .v,.r.nod .v,.r.at .v{color:var(--rc)}
 .r.off{opacity:.55}
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--seg);padding:4px;border-radius:12px}
 .seg2 button{appearance:none;border:0;border-radius:9px;padding:8px;font:inherit;font-weight:700;font-size:14px;color:var(--ink2);background:transparent;cursor:pointer}
@@ -380,32 +383,32 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
       <div class="seg2" id="rpSel"><button data-rp="corto" class="on">RP corto</button><button data-rp="largo">RP largo</button></div>
       <p class="small" style="margin:0">Cargá los intervalos en milisegundos. Solo se calculan los índices que tienen todos sus datos.</p>
       <div>
-        <div class="box" style="background:var(--bg)"><div class="bl">Taquicardia y encarrilamiento desde el VD</div>
+        <div class="box cbox" style="--t:var(--violet)"><div class="bl"><span class="cn">1</span>Taquicardia y encarrilamiento desde el VD</div>
         <div class="grid">
-          <label class="fld">LC de la TSV<input inputmode="numeric" id="tcl"></label>
-          <label class="fld">PPI<small>estímulo → V de retorno (canal de estimulación)</small><input inputmode="numeric" id="ppi"></label>
-          <label class="fld">SA<small>estímulo → A, último latido encarrilado</small><input inputmode="numeric" id="sa"></label>
-          <label class="fld">VA de la TSV<small>inicio del QRS → misma A</small><input inputmode="numeric" id="va"></label>
-          <label class="fld">AH 1.er latido de retorno (opcional)<input inputmode="numeric" id="ahpost"></label>
-          <label class="fld">AH de la TSV (opcional)<input inputmode="numeric" id="ahsvt"></label>
-          <label class="fld">HA durante el encarrilamiento<input inputmode="numeric" id="haen"></label>
-          <label class="fld">HA de la TSV<input inputmode="numeric" id="hasvt"></label>
+          <label class="fld">LC de la TSV<input inputmode="numeric" placeholder="ms" id="tcl"></label>
+          <label class="fld">PPI<small>estímulo → V de retorno (canal de estimulación)</small><input inputmode="numeric" placeholder="ms" id="ppi"></label>
+          <label class="fld">SA<small>estímulo → A, último latido encarrilado</small><input inputmode="numeric" placeholder="ms" id="sa"></label>
+          <label class="fld">VA de la TSV<small>inicio del QRS → misma A</small><input inputmode="numeric" placeholder="ms" id="va"></label>
+          <label class="fld">AH 1.er latido de retorno (opcional)<input inputmode="numeric" placeholder="ms" id="ahpost"></label>
+          <label class="fld">AH de la TSV (opcional)<input inputmode="numeric" placeholder="ms" id="ahsvt"></label>
+          <label class="fld">HA durante el encarrilamiento<input inputmode="numeric" placeholder="ms" id="haen"></label>
+          <label class="fld">HA de la TSV<input inputmode="numeric" placeholder="ms" id="hasvt"></label>
         </div></div>
       </div>
-      <div class="box" style="background:var(--bg)"><div class="bl">Encarrilamiento diferencial (base vs ápex del VD)</div>
+      <div class="box cbox" style="--t:var(--teal)"><div class="bl"><span class="cn">2</span>Encarrilamiento diferencial (base vs ápex del VD)</div>
         <div class="grid">
-          <label class="fld">VA (SA) desde la base<input inputmode="numeric" id="vab"></label>
-          <label class="fld">VA (SA) desde el ápex<input inputmode="numeric" id="vaa"></label>
-          <label class="fld">PPI−LC (o cPPI−LC) desde la base<input inputmode="numeric" id="cpb"></label>
-          <label class="fld">PPI−LC (o cPPI−LC) desde el ápex<input inputmode="numeric" id="cpa"></label>
+          <label class="fld">VA (SA) desde la base<input inputmode="numeric" placeholder="ms" id="vab"></label>
+          <label class="fld">VA (SA) desde el ápex<input inputmode="numeric" placeholder="ms" id="vaa"></label>
+          <label class="fld">PPI−LC (o cPPI−LC) desde la base<input inputmode="numeric" placeholder="ms" id="cpb"></label>
+          <label class="fld">PPI−LC (o cPPI−LC) desde el ápex<input inputmode="numeric" placeholder="ms" id="cpa"></label>
         </div></div>
-      <div class="box" style="background:var(--bg)"><div class="bl">Circuito superior (estimulación auricular)</div>
+      <div class="box cbox" style="--t:var(--orange)"><div class="bl"><span class="cn">3</span>Circuito superior (estimulación auricular)</div>
         <div class="grid">
-          <label class="fld">AH estimulando la aurícula<small>encarrilamiento o a la LC de la TSV</small><input inputmode="numeric" id="ahatr"></label>
-          <label class="fld">AH en ritmo sinusal<input inputmode="numeric" id="ahrs"></label>
+          <label class="fld">AH estimulando la aurícula<small>encarrilamiento o a la LC de la TSV</small><input inputmode="numeric" placeholder="ms" id="ahatr"></label>
+          <label class="fld">AH en ritmo sinusal<input inputmode="numeric" placeholder="ms" id="ahrs"></label>
         </div>
         <p class="small" style="margin:8px 0 0">Usa también el AH de la TSV cargado arriba.</p></div>
-      <h2 class="sec" style="margin:4px 0 0">Resultados</h2>
+      <h2 class="sec cres" style="margin:4px 0 0">Resultados</h2>
       <div class="legend"><span><i style="background:var(--rose)"></i>Vía accesoria (TRAV)</span><span><i style="background:var(--blue)"></i>Nodal (TRNAV / NFRT)</span><span><i style="background:var(--slate)"></i>Zona gris</span></div>
       <div class="res" id="res"><p class="small">Todavía no hay datos.</p></div>
       <div class="ctrl"><button class="btn" id="clr">Borrar todo</button></div>
@@ -443,7 +446,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 311;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 313;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -1731,7 +1734,7 @@ function renderPracList() {
   const ok = Object.values(pState).filter(x => x.ok).length, vs = Object.values(pState), nI = vs.reduce((t, x) => t + (x.i || 0), 0), nA = vs.reduce((t, x) => t + (x.a || 0), 0);
   const prog = `<div class="card pprog"><div class="pph"><b>Mi progreso</b><span>${ok} de ${PCASOS.length} resueltos</span></div><div class="pbar"><i style="width:${Math.round(100 * ok / PCASOS.length)}%"></i></div><div class="small">${nI ? `${nI} intento${nI > 1 ? 's' : ''} · ${nA} acierto${nA !== 1 ? 's' : ''} (${Math.round(100 * nA / nI)}%).` : 'Todavía no respondiste ningún caso.'} Se guarda solo en este dispositivo.</div></div>`;
   $('#pracBody').innerHTML = `<details class="card pcomo"${Object.keys(pState).length ? '' : ' open'}><summary>Cómo funciona</summary><p class="small" style="margin:4px 0 0">Cada caso empieza con los hallazgos de la taquicardia. Elegí las maniobras que harías, en el orden que quieras, y cuando tengas el diagnóstico, decidilo. Al final ves qué maniobras eran clave y cuáles engañaban. Los casos 4, 5, 6, 8, 9 y 13 usan datos publicados; los demás son didácticos, con valores coherentes con los puntos de corte.</p><p class="small" style="margin:4px 0 0;opacity:.6">Versión ${APPV}</p></details>` +
-    PCASOS.map((c, i) => { const st = pState[c.id]; return `<button class="card lcard" type="button" data-c="${i}"><span class="lic2" style="--c:${st ? (st.ok ? 'var(--green)' : 'var(--orange)') : 'var(--slate)'}">${st ? (st.ok ? 'Resuelto · ' + st.n + ' maniobras' : 'A revisar') : 'Caso ' + (i + 1)}</span><b>${c.t}</b><span>${c.p}</span>${st && st.i ? `<small class="pint">${st.i} intento${st.i > 1 ? 's' : ''} · ${st.a} acierto${st.a !== 1 ? 's' : ''}${st.f ? ' · último: ' + st.f : ''}</small>` : ''}</button>`; }).join('');
+    PCASOS.map((c, i) => { const st = pState[c.id]; return `<button class="card lcard" type="button" data-c="${i}"><span class="lic2" style="--c:${st ? (st.ok ? 'var(--green)' : 'var(--orange)') : 'var(--slate)'}">${st ? (st.ok ? 'Resuelto · ' + st.n + ' maniobras' : 'A revisar') : 'Sin resolver'}</span><b>Caso ${i + 1}</b><span>${c.p}</span>${st && st.i ? `<small class="pint">${st.i} intento${st.i > 1 ? 's' : ''} · ${st.a} acierto${st.a !== 1 ? 's' : ''}${st.f ? ' · último: ' + st.f : ''}</small>` : ''}</button>`; }).join('');
   $('#pracBody').querySelectorAll('[data-c]').forEach(b => b.onclick = () => startCase(+b.dataset.c));
   let cur = null; try { cur = JSON.parse(localStorage.getItem('mef_prac_cur') || 'null'); } catch (e) {}
   const ci = cur ? PCASOS.findIndex(c => c.id === cur.id) : -1;
@@ -1763,7 +1766,7 @@ function renderCase() {
   const c = pCase(PCASOS[pCur], pFase); curSave();
   const res = k => c.m[k] || { r: 'No aporta información en este caso.' };
   let h = `<div class="ctrl"><button class="btn" id="pBack">← Casos</button></div>
-    <div class="card step" style="--t:var(--teal)"><div class="lt" style="font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--teal)">Caso ${pCur + 1}${pFase ? ' · Segunda parte' : ''}</div><div class="q">${c.t}</div><div class="help">${c.p}</div>
+    <div class="card step" style="--t:var(--teal)"><div class="lt" style="font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--teal)">Práctica${pFase ? ' · Segunda parte' : ''}</div><div class="q">Caso ${pCur + 1}${pDone !== null ? ': ' + c.t : ''}</div><div class="help">${c.p}</div>
     <div class="box"><div class="bl">${pFase ? 'Hallazgos de la nueva taquicardia' : 'Hallazgos iniciales'}</div><ul>${c.h.map(x => `<li>${x}</li>`).join('')}</ul></div>${presFigs(c)}</div>`;
   if (pLog.length) h += `<h2 class="sec">Estudio</h2><div class="panel">${pLog.map((k, n) => { const r = res(k), tag = pDone && r.u ? UTAG[r.u] : null; return `<div class="card plog"><div class="ph"><span class="n">${n + 1}</span><b>${mLab(c, k)}</b>${tag ? `<span class="lic2" style="--c:${tag[1]}">${tag[0]}</span>` : ''}</div>${pDone && r.v ? `<p><b>${r.v}</b></p><p class="small" style="margin:0">${r.r}</p>` : `<p>${r.v || r.r}</p>`}${r.img ? `<figure class="real sim"><a href="${r.img}" target="_blank" rel="noopener"><img src="${r.img}" alt="Registro" loading="lazy"></a><figcaption>${r.real ? 'Registro real, anonimizado' : 'Registro simulado (no es un registro real)'}. Tocá para ampliar.</figcaption></figure>` : ''}</div>`; }).join('')}</div>`;
   if (!pDone) {
@@ -2650,7 +2653,7 @@ const SIX = (() => {
   const rows = r => (r || []).map(x => x.slice(0, 2));   // sin las claves de las citas
   Object.entries(M).forEach(([k, m]) => it.push({ g: 'Maniobras', t: m.t, s: m.s, body: tx([m.para, m.como, m.medir, rows(m.interp), m.trampas, m.vs]), go: () => openFicha(k) }));
   ARR.forEach(a => it.push({ g: 'Arritmias', t: a.n, s: 'Diferencial: ' + tx(a.dif), kw: tx(a.al), body: tx([a.mec, (a.conf || []).map(x => x[0]), (a.apoya || []).map(x => x[0]), (a.desc || []).map(x => x[0]), a.trampa]), go: () => openArr(a.id) }));
-  PCASOS.forEach((c, i) => it.push({ g: 'Casos de práctica', t: `Caso ${i + 1}: ${c.t}`, s: tx(c.p), body: tx(c.h), go: () => { tab('prac'); startCase(i); } }));
+  PCASOS.forEach((c, i) => it.push({ g: 'Casos de práctica', t: `Caso de práctica ${i + 1}`, s: tx(c.p), body: tx(c.h), go: () => { tab('prac'); startCase(i); } }));
   const treeTxt = T => tx(Object.values(T).map(n => [n.q, n.help, (n.opts || []).map(o => [o.t, o.s]), n.dx, n.f, n.dif, n.crit, n.why, n.next]));
   it.push({ g: 'Localizadores y herramientas', t: 'Algoritmo de Enriquez: arritmias ventriculares idiopáticas', s: 'Sitio de origen de las EV y TV idiopáticas por el ECG: tractos de salida, cúspides, anillos, papilares, fascículos',
     kw: 'enriquez localizar origen ev tv idiopatica ecg 12 derivaciones', body: treeTxt(EN), go: () => { tab('loc'); locView('enr'); } });
