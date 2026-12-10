@@ -280,6 +280,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   var last='';function h(){var m=location.hash.match(/^#(ficha|arritmia)-([\w-]+)/);if(m&&m[0]!==last){last=m[0];gc('/'+m[1]+'/'+m[2],m[1]+' '+m[2]);}}
   addEventListener('hashchange',h);h();
 })();</script>
+<script src="anim-index.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -416,9 +417,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <dialog id="dlg"><div class="dlg"><div class="dlgh"><h3 id="dlgT"></h3><button class="btn" id="dlgX">Cerrar</button></div><div id="dlgB"></div></div></dialog>
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
-<script src="anim-index.js"></script>
 <script>
-const APPV = 306;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 307;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -1948,6 +1948,7 @@ function selAnim(root, k) {
     el.hidden = !on;
   }
 }
+const esqWH = k => k === 'ado' ? 'width="2250" height="1000"' : ['basal', 'conc', 'dfire', 'ma', 'obl', 'pm', 'pre', 'tvfabl', 'twin'].includes(k) ? 'width="1500" height="1000"' : 'width="1500" height="2075"';
 function fichaHTML(id) {
   const m = M[id];
   const anims = window.ANIM_IDS ? ((window.ANIM_FOR && ANIM_FOR[id]) || (ANIM_IDS.includes(id) ? [id] : [])) : [];
@@ -1957,7 +1958,7 @@ function fichaHTML(id) {
     ncas && ['casos', `Casos (${ncas})`], ['trampas', 'Trampas'], ['refs', 'Referencias']].filter(Boolean);
   let h = `<div class="ficha"><nav class="fnav" aria-label="Partes de la ficha">${nav.map(([k, t]) => `<button type="button" data-jump="${k}">${t}</button>`).join('')}<button type="button" class="shr" data-share="ficha-${id}" data-st="${m.t.replace(/"/g, '&quot;')}">Compartir ↗</button></nav><p class="para">${m.para}</p>`;
   h += `<div class="box" data-sec="como"><div class="bl">Cómo se hace</div><ol>${m.como.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
-  h += `<figure class="real esq"><a href="figs/esq/${id}.jpg" target="_blank" rel="noopener"><img src="figs/esq/${id}.jpg" alt="Esquema de la maniobra" loading="lazy"></a><figcaption>Esquema: corazón en OAI ~30° con el sistema de conducción. Tocá para ampliar.</figcaption></figure>`;
+  h += `<figure class="real esq"><a href="figs/esq/${id}.jpg" target="_blank" rel="noopener"><img src="figs/esq/${id}.jpg" ${esqWH(id)} alt="Esquema de la maniobra" loading="lazy"></a><figcaption>Esquema: corazón en OAI ~30° con el sistema de conducción. Tocá para ampliar.</figcaption></figure>`;
   if (m.a3d) h += `<a class="box a3d" href="${m.a3d[0]}"><b>▶ ${m.a3d[1]}</b><span>${m.a3d[2]}</span></a>`;
   h += animTabs(anims, true);
   if (m.sim) h += `<figure class="real sim"><a href="${m.sim}" target="_blank" rel="noopener"><img src="${m.sim}" alt="Registro simulado" loading="lazy"></a><figcaption>${m.simt} Registro simulado (no es un registro real). Tocá para ampliar.</figcaption></figure>`;
