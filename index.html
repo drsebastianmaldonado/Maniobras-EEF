@@ -268,6 +268,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #visor .vbar .vx{background:#fff;color:#000;margin-left:auto}
 #visor .vbox{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:flex-start;touch-action:pan-x pan-y}
 #visor .vbox img{display:block;margin:auto;max-width:none;background:#fff}
+#accBack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;border:0;border-radius:999px;padding:10px 18px;font:600 14px system-ui,sans-serif;background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#accBack[hidden]{display:none}body:has(#accBack:not([hidden])){padding-bottom:64px}
 </style>
 <script data-goatcounter="https://maniobras-eef.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>/* estadísticas (GoatCounter, sin cookies): visitas, instalaciones, aperturas como app y fichas abiertas */
@@ -2374,6 +2376,28 @@ $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') $('#dlg').
 // ---------- fichas
 let grupo = 'all';
 document.addEventListener('toggle', e => { if (e.target.open && window.mountAnims) mountAnims(e.target); }, true);
+// fichas y arritmias: se abre de a una; "atrás" (o el botón) la cierra y vuelve a la lista
+let accOpen = null, accY = 0, accMute = false;
+const accSegH = () => document.querySelector('.seg').offsetHeight + 16;
+function accClose(back) {
+  const d = accOpen; accOpen = null; $('#accBack').hidden = true;
+  if (d && document.contains(d) && d.open) { accMute = true; d.open = false; accMute = false; }
+  if (back && history.state && history.state.acc) history.back();
+  scrollTo({ top: accY });
+}
+document.addEventListener('toggle', e => {
+  const d = e.target, par = d.parentElement;
+  if (accMute || !par || (par.id !== 'fichas' && par.id !== 'arrList')) return;
+  if (d.open) {
+    if (!accOpen || !document.contains(accOpen)) accY = scrollY;
+    accMute = true; par.querySelectorAll(':scope > details[open]').forEach(x => { if (x !== d) x.open = false; }); accMute = false;
+    accOpen = d;
+    if (history.state && history.state.acc) history.replaceState({ acc: d.id }, ''); else history.pushState({ acc: d.id }, '');
+    $('#accBack').hidden = false;
+    requestAnimationFrame(() => scrollTo({ top: d.getBoundingClientRect().top + scrollY - accSegH() }));
+  } else if (d === accOpen) accClose(true);
+}, true);
+addEventListener('popstate', () => { if (accOpen && !(history.state && history.state.acc === accOpen.id)) accClose(false); });
 function renderFichas() {
   $('#filt').innerHTML = [['all', 'Todas'], ...Object.entries(GRUPOS)].map(([k, t]) => `<button data-g="${k}" class="${grupo === k ? 'on' : ''}">${t}</button>`).join('');
   $('#filt').querySelectorAll('button').forEach(b => b.onclick = () => { grupo = b.dataset.g; renderFichas(); });
@@ -2448,6 +2472,7 @@ function tab(p) {
   if (window.scrollY > top0 && sg) window.scrollTo({ top: top0 });
   document.querySelectorAll('.seg button').forEach(b => { const on = b.dataset.p === p; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   ['algo', 'arr', 'man', 'loc', 'calc', 'prac'].forEach(x => $('#p-' + x).hidden = x !== p);
+  if (accOpen) $('#accBack').hidden = !accOpen.closest('#p-' + p);
   if (p === 'prac' && pCur === null) renderPracList();
   try { localStorage.setItem('mef_tab', p); } catch (e) {}
 }
@@ -2657,5 +2682,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 })();
 </script>
+<button type="button" id="accBack" hidden onclick="accClose(true)">← Volver a la lista</button>
 </body>
 </html>
