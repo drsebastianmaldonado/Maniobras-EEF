@@ -134,7 +134,11 @@ details.ref[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 .arr{border-left:5px solid var(--ac)}.arr>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 10%,var(--card)),var(--card) 70%);border-radius:inherit}.arr[open]>summary{background:color-mix(in srgb,var(--ac) 12%,var(--card));border-radius:14px 14px 0 0}
 #arrFilt button[style]{border-color:color-mix(in srgb,var(--gc) 45%,var(--line));color:var(--gc)}#arrFilt button[style].on{background:var(--gc);border-color:var(--gc);color:#fff}
 .arr .box{border-left:3px solid color-mix(in srgb,var(--ac) 45%,transparent)}
-.tg.F{background:var(--green)}.tg.V{background:var(--rose)}.tg.A{background:var(--blue)}.tg.O{background:var(--slate)}.tg.C{background:var(--teal)}
+.tg.F{background:var(--green)}.tg.V{background:var(--rose)}.tg.A{background:var(--blue)}.tg.O{background:var(--violet)}.tg.C{background:var(--teal)}
+.gO{--ac:var(--violet)}.gV{--ac:var(--rose)}.gA{--ac:var(--blue)}.gF{--ac:var(--green)}.gC{--ac:var(--teal)}
+#fichas>details{border-left:5px solid var(--ac)}#fichas>details>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 10%,var(--card)),var(--card) 70%);border-radius:inherit}#fichas>details[open]>summary{background:color-mix(in srgb,var(--ac) 12%,var(--card));border-radius:14px 14px 0 0}
+#fichas .ficha .box{border-left:3px solid color-mix(in srgb,var(--ac) 45%,transparent)}
+#filt button.gb{border-color:color-mix(in srgb,var(--ac) 45%,var(--line));color:var(--ac)}#filt button.gb.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .refb{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px;font-size:15px}
 .ficha{display:flex;flex-direction:column;gap:12px}
 .ficha .para{margin:0;font-size:15px}
@@ -449,7 +453,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 315;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 316;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -2469,11 +2473,11 @@ document.addEventListener('toggle', e => {
 }, true);
 addEventListener('popstate', () => { if (accOpen && !(history.state && history.state.acc === accOpen.id)) accClose(false); });
 function renderFichas() {
-  $('#filt').innerHTML = [['all', 'Todas'], ['fav', '★ Favoritas'], ...Object.entries(GRUPOS)].map(([k, t]) => `<button data-g="${k}" class="${grupo === k ? 'on' : ''}">${t}</button>`).join('');
+  $('#filt').innerHTML = [['all', 'Todas'], ['fav', '★ Favoritas'], ...Object.entries(GRUPOS)].map(([k, t]) => `<button data-g="${k}" class="${grupo === k ? 'on' : ''}${GRUPOS[k] ? ' gb g' + k : ''}">${t}</button>`).join('');
   $('#filt').querySelectorAll('button').forEach(b => b.onclick = () => { grupo = b.dataset.g; renderFichas(); });
   const fl = Object.entries(M).filter(([k, m]) => grupo === 'all' || (grupo === 'fav' ? FAV.has('f:' + k) : m.g === grupo));
   $('#fichas').innerHTML = !fl.length ? '<p class="small">Todavía no marcaste favoritas: tocá la ☆ de una maniobra.</p>' : fl.map(([k, m]) =>
-    `<details class="card ref" id="f-${k}"><summary><span class="sumt"><span><span class="tg ${m.g}">${GRUPOS[m.g]}</span>${m.t}</span><small>${m.s}</small></span>${favBtn('f:' + k)}</summary><div class="refb">${fichaHTML(k)}</div></details>`).join('');
+    `<details class="card ref g${m.g}" id="f-${k}"><summary><span class="sumt"><span><span class="tg ${m.g}">${GRUPOS[m.g]}</span>${m.t}</span><small>${m.s}</small></span>${favBtn('f:' + k)}</summary><div class="refb">${fichaHTML(k)}</div></details>`).join('');
 }
 
 // ---------- calculadora
