@@ -276,15 +276,23 @@ h1{font-size:clamp(28px,7.5vw,36px);line-height:1.08;letter-spacing:-.02em;margi
     izq_ps:{img:'img/izq_ps.jpg',t:'ECG de ejemplo: WPW posterior izquierdo.'},
     izq_al:{img:'img/izq_al.jpg',t:'ECG de ejemplo: WPW anterolateral izquierdo.'}
   };
-  var exOpen=false;
+  var exOpen=false,poOpen=false;
+  /* registros simulados del polígrafo (herramientas/simulador/localizador.py): sinusal preexcitado y estimulación ventricular */
+  var POLI={izq_al:1,izq_pl:1,izq_ps:1,sd_ps:1,sd_ms:1,sd_as:1,ld_pl:1,ld_l:1,ld_al:1};
+  function poliHtml(k){
+    if(!POLI[k]) return '';
+    var src='img/poli_'+k+'.png';
+    return '<div class="gfoot"><button class="btn" type="button" data-po="1">'+(poOpen?'Ocultar registro del polígrafo':'Ver registro del polígrafo (sinusal y estimulación ventricular)')+'</button></div>'+
+      (poOpen?'<figure class="ej"><a href="'+src+'" target="_blank" rel="noopener"><img src="'+src+'" alt="Registro simulado del polígrafo" loading="lazy"></a><figcaption>Registro simulado. Arriba, ritmo sinusal preexcitado: en el catéter de ablación (Abl d), sobre la vía, la A y la V casi continuas, y el HV corto o negativo. Abajo, estimulación desde el ápex del VD: la A más precoz está en el sitio de la vía y el resto se activa según la distancia. Tocá la imagen para ampliarla.</figcaption></figure>':'');
+  }
   function ejemploHtml(k){
     var e=EJ[k];
-    if(!e) return '<div class="path"><div class="pl">Ejemplo de ECG</div><div class="step"><span>Ejemplo pendiente para esta localización.</span></div></div>';
-    return '<div class="gfoot"><button class="btn" type="button" data-ej="1">'+(exOpen?'Ocultar ejemplo de ECG':'Ver ejemplo de ECG (12 derivaciones)')+'</button></div>'+
+    if(!e) return '<div class="path"><div class="pl">Ejemplo de ECG</div><div class="step"><span>Ejemplo pendiente para esta localización.</span></div></div>'+poliHtml(k);
+    return poliHtml(k)+'<div class="gfoot"><button class="btn" type="button" data-ej="1">'+(exOpen?'Ocultar ejemplo de ECG':'Ver ejemplo de ECG (12 derivaciones)')+'</button></div>'+
       (exOpen?'<figure class="ej"><a href="'+e.img+'" target="_blank" rel="noopener"><img src="'+e.img+'" alt="'+esc(e.t)+'"></a><figcaption>'+esc(e.t)+' Tocá la imagen para ampliarla.</figcaption></figure>':'');
   }
-  function back(){var s=stack.pop();if(!s)return;cur=s.cur;res=s.res;hist=s.hist;exOpen=false;}
-  function reset(){hist=[];stack=[];cur='v1';res=null;exOpen=false;}
+  function back(){var s=stack.pop();if(!s)return;cur=s.cur;res=s.res;hist=s.hist;exOpen=false;poOpen=false;}
+  function reset(){hist=[];stack=[];cur='v1';res=null;exOpen=false;poOpen=false;}
   function pathHtml(){
     if(!hist.length) return '';
     var h='<div class="path"><div class="pl">Tu recorrido</div>',n=0;
@@ -395,6 +403,7 @@ h1{font-size:clamp(28px,7.5vw,36px);line-height:1.08;letter-spacing:-.02em;margi
       return;
     }
     if(e.target.closest('[data-ej]')){exOpen=!exOpen;render();return;}
+    if(e.target.closest('[data-po]')){poOpen=!poOpen;render();return;}
     if((t=e.target.closest('[data-v1]'))){answerV1(+t.getAttribute('data-v1'));render();return;}
     if(e.target.closest('[data-one]')){answerOne();render();return;}
     if((t=e.target.closest('[data-yn]'))){answerYN(t.getAttribute('data-yn')==='1');render();return;}

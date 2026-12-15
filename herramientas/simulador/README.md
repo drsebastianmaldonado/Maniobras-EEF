@@ -21,3 +21,5 @@ SC 1-2 primero), como en el polígrafo del autor.
 Para regenerar todo de una vez (fichas, modo práctica y presentación de los casos):
 
     python3 build_all.py <carpeta temporal>
+
+Localizador de vía accesoria: `python3 localizador.py <carpeta temporal>` genera `localizar/img/poli_<clave>.png` (sinusal preexcitado y estimulación ventricular por cada localización; tiempos didácticos).
