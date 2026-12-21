@@ -538,6 +538,50 @@
   }
 
 
+  // Sobreestimulación ventricular: TRNV ortodrómica (el ventrículo está en el circuito) vs TRNAV con vía nodoventricular espectadora
+  const NVV = [250, 362], NVUP = 270;               // inserción ventricular de la vía; conducción retrógrada por la vía hasta el nodo
+  const nvUp = (sc, t, tc) => W_(sc, 'retro', [[NVV, t], [[256, 318], t + 150], [G.node, t + NVUP]], tc);
+  const apexUp = (sc, s, tc) => W_(sc, 'retro', [[G.apex, s], [G.rb4, s + 15], [G.rb3, s + 28], [G.rb2, s + 38], [G.rb1, s + 48]], tc);
+  const toNVV = (sc, s) => W_(sc, 'retro', [[G.apex, s], [[214, 470], s + 22], [NVV, s + 40]]);
+  function nvVopSc(mech) {
+    const sc = newSc({ title: mech === 'nvrt' ? 'TRNV ortodrómica: el ventrículo está en el circuito' : 'TRNAV con vía nodoventricular espectadora', ap: 'nv' });
+    const S = [1580, 1880, 2180, 2480, 2780], sL = S[S.length - 1];
+    S.forEach(s => stim(sc, 'apex', s));
+    if (mech === 'nvrt') {
+      // baja por el nodo y el His, sube por la vía nodoventricular; la A sale del nodo (espectadora)
+      const beat = (n, cutDown) => { const h = n + 30; E(sc, 'His', h, 'H'); W_(sc, 'ante', [[G.node, n], [G.his, h]]);
+        W_(sc, 'retro', [[G.node, n], [G.aSep, n + 45], [G.ra, n + 85]]); E(sc, 'AD', n + 85, 'A');
+        if (cutDown) down(sc, h, h + cutDown, h + cutDown); else { down(sc, h); Vs(sc, h); } return h; };
+      let n = 200; for (let k = 0; k < 4; k++) { const h = beat(n); nvUp(sc, h + 45); n = h + 45 + NVUP; }
+      beat(n, 6);                                   // el His de la TSV baja y choca con el primer estímulo
+      let hl;
+      S.forEach((s, i) => { apexUp(sc, s, s + 34); toNVV(sc, s); nvUp(sc, s + 40); const nn = s + 40 + NVUP;
+        const h = beat(nn, i < S.length - 1 ? 6 : 0); if (i === 0) Object.assign(sc.ev.find(e => e.ch === 'His' && e.t === h), { tag: 'His ortodrómico', tagT: h + 60 }); hl = h; });
+      const vr = hl + HVT; Object.assign(sc.ev.find(e => e.ch === 'VD' && e.t === vr), { tag: 'V de retorno', tagT: vr + 60 });
+      brk(sc, 'VD', sL, vr, `PPI ${vr - sL}`, { hot: 1 });
+      let h = hl; for (let k = 0; k < 3; k++) { nvUp(sc, h + 45); h = beat(h + 45 + NVUP); }
+      Object.assign(sc, { stimEnd: sL, verdictT: vr + 40,
+        verdict: `Encarrila: cada estímulo entra por la vía al nodo y <b>baja por el His en sentido anterógrado</b> (His ortodrómico, misma secuencia que en la TSV). Al cortar, <b>PPI−LC ${vr - sL - LCT} ms</b> (corto): el ventrículo es parte del circuito → <b>TRNV</b>.`,
+        why: 'El circuito pasa por el ventrículo: la estimulación lo captura y lo arrastra. La A sale del nodo y también se acelera, pero no es parte del circuito.' });
+    } else {
+      // TRNAV típica dentro del nodo; la vía nodoventricular conduce en forma pasiva hacia abajo (QRS fusionado)
+      sc.nodal = true; let a = 120; E(sc, 'AD', a, 'A'); const AA = [];
+      const beat = (a, paced) => { const n = a + NSLOW, h = n + 30; W_(sc, 'ante', slowP(a, n)); E(sc, 'His', h, 'H'); W_(sc, 'ante', [[G.node, n], [G.his, h]]);
+        if (paced) { down(sc, h, h + 6, h + 6); W_(sc, 'ante', [[G.node, n], [[256, 318], n + 30], [NVV, n + 60]], n + 40); }
+        else { down(sc, h); W_(sc, 'ante', [[G.node, n], [[256, 318], n + 30], [NVV, n + 60]]); E(sc, 'VD', n + 62, 'V', { pre: 1 }); E(sc, 'VDb', n + 80, 'V'); sc.flV.push(n + 62); }
+        const a2 = fastUp(sc, n); AA.push(a2); return a2; };
+      for (let k = 0; k < 13; k++) { const t = a + NSLOW; a = beat(a, S.some(s => t > s - 60 && t < s + 260) && t < sL + 200); }
+      S.forEach(s => { apexUp(sc, s, s + 34); W_(sc, 'retro', [[G.apex, s], [[214, 470], s + 22], [NVV, s + 40], [[254, 340], s + 70]], s + 62); });
+      const aIn = AA.filter(x => x > S[0] && x < sL + 100);
+      if (aIn.length > 2) brk(sc, 'AD', aIn[1], aIn[2], 'la A sigue a 340', { hot: 1 });
+      brk(sc, 'VD', S[1], S[2], 'E-E 300');
+      Object.assign(sc, { stimEnd: sL, verdictT: sL + 120,
+        verdict: 'Los estímulos capturan el ventrículo pero <b>no entran al circuito</b>: la vía está refractaria (conduce hacia abajo en cada latido). <b>La A y el His siguen a 340</b> con el V disociado a 300 → el ventrículo no es necesario: <b>TRNAV con vía espectadora</b>.',
+        why: 'Si la taquicardia sigue igual con el V disociado, el ventrículo no forma parte del circuito: eso excluye la TRNV. Antes de estimular, el QRS está fusionado porque la vía preexcita parte del ventrículo.' });
+    }
+    return sc;
+  }
+
   // ---------- Grupo 4: observaciones y estudio basal ----------
   // vía lateral izquierda: latido de la TRAV desde la A del SC distal (a). bri: bloqueo funcional de la rama izquierda
   const travLat = (sc, a, bri) => {
@@ -1028,6 +1072,14 @@
       ['ado_' + m, { t: 'Adenosina en la ' + n, panels: [() => adoSc(m)], dur: m === 'ta' || m === 'jet' ? 3700 : (() => { const sc = adoSc(m); return Math.max(...sc.ev.map(e => e.t)) + 300; })(), win: 3000,
         fases: s => [[0, 'Taquicardia (LC 340 ms). Se inyecta adenosina.'], [s[0].ado[0], 'La adenosina llega al nodo (azul).'],
           [s[0].ado[0] + 700, 'Mirá <b>cómo termina</b>, o qué pasa con las A si no termina.']] }])),
+    nvvop: { t: 'Vía nodoventricular: TRNV vs TRNAV con vía espectadora', n: 'Sobreestimulación ventricular', dur: 4300, panels: [() => nvVopSc('nvrt'), () => nvVopSc('bys')],
+      fases: s => s[0].nodal
+        ? [[0, 'TRNAV típica (LC 340 ms) con una vía nodoventricular espectadora: baja por la vía lenta y sube por la rápida; la vía preexcita parte del ventrículo (QRS fusionado).'],
+           [1540, 'Estimulación desde el ápex del VD a 300 ms (E). Mirá si las A y los His se aceleran.'],
+           [2900, 'Se corta la estimulación: la taquicardia nunca se enteró.']]
+        : [[0, 'TRNV ortodrómica (LC 340 ms): baja por el nodo y el His, y sube por la vía nodoventricular al nodo. La A sale del nodo (espectadora).'],
+           [1540, 'Estimulación desde el ápex del VD a 300 ms (E): el frente entra por la inserción ventricular de la vía y llega al nodo.'],
+           [2800, 'Se corta la estimulación: medí el <b>PPI</b> en el VD.']] },
     basal_trnav: { t: 'Observaciones: VA septal y secuencia en la TRNAV típica', lanes: [['CSd', 'SC dist'], ['CSp', 'SC prox'], ['His', 'His'], ['VD', 'VD']], panels: [() => basalSc('trnav')],
       fases: s => [[0, 'TRNAV típica (LC 340 ms). Mirá dónde aparece primero la A: His, SC proximal o SC distal.'], [s[0].m.b.n + 70, 'Medí el <b>VA septal</b>: del inicio del V a la A del His.']] },
     basal_travl: { t: 'Observaciones: activación excéntrica en la TRAV por vía izquierda', lanes: [['CSd', 'SC dist'], ['CSp', 'SC prox'], ['His', 'His'], ['VD', 'VD']], panels: [() => basalSc('travl')],
