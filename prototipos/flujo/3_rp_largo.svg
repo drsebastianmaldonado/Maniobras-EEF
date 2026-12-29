@@ -13,9 +13,9 @@
 <!-- vop_l -->
 <g id="node1" class="node">
 <title>vop_l</title>
-<path fill="#ffffff" stroke="#9aa0b4" stroke-width="1.3" d="M948.5,-855C948.5,-855 735.5,-855 735.5,-855 729.5,-855 723.5,-849 723.5,-843 723.5,-843 723.5,-825 723.5,-825 723.5,-819 729.5,-813 735.5,-813 735.5,-813 948.5,-813 948.5,-813 954.5,-813 960.5,-819 960.5,-825 960.5,-825 960.5,-843 960.5,-843 960.5,-849 954.5,-855 948.5,-855"/>
-<text text-anchor="start" x="749" y="-837.6" font-family="Inter" font-size="13.00">Sobreestimulación ventricular:</text>
-<text text-anchor="start" x="736.5" y="-823.6" font-family="Inter" font-size="13.00">¿qué respuesta obtenés al cortar?</text>
+<path fill="#ffffff" stroke="#9aa0b4" stroke-width="1.3" d="M954.5,-855C954.5,-855 741.5,-855 741.5,-855 735.5,-855 729.5,-849 729.5,-843 729.5,-843 729.5,-825 729.5,-825 729.5,-819 735.5,-813 741.5,-813 741.5,-813 954.5,-813 954.5,-813 960.5,-813 966.5,-819 966.5,-825 966.5,-825 966.5,-843 966.5,-843 966.5,-849 960.5,-855 954.5,-855"/>
+<text text-anchor="start" x="755" y="-837.6" font-family="Inter" font-size="13.00">Sobreestimulación ventricular:</text>
+<text text-anchor="start" x="742.5" y="-823.6" font-family="Inter" font-size="13.00">¿qué respuesta obtenés al cortar?</text>
 </g>
 <!-- L_at_l -->
 <g id="node2" class="node">
@@ -28,9 +28,9 @@
 <!-- vop_l&#45;&gt;L_at_l -->
 <g id="edge1" class="edge">
 <title>vop_l&#45;&gt;L_at_l</title>
-<path fill="none" stroke="#6c6c74" d="M750.03,-812.92C731.04,-808.18 711.26,-802.8 693,-797 656.77,-785.5 617.22,-770 585.5,-756.8"/>
-<polygon fill="#6c6c74" stroke="#6c6c74" points="586.26,-754.46 578.86,-754.02 584.37,-758.98 586.26,-754.46"/>
-<text text-anchor="start" x="693" y="-782.2" font-family="Inter" font-size="11.00" fill="#3c3c44">A&#45;A&#45;V verdadero</text>
+<path fill="none" stroke="#6c6c74" d="M734.49,-812.99C714.48,-808.44 693.98,-803.11 675,-797 641.89,-786.34 606.26,-770.75 577.93,-757.28"/>
+<polygon fill="#6c6c74" stroke="#6c6c74" points="578.64,-754.9 571.27,-754.09 576.52,-759.32 578.64,-754.9"/>
+<text text-anchor="start" x="675" y="-782.2" font-family="Inter" font-size="11.00" fill="#3c3c44">V&#45;A&#45;A&#45;V verdadero</text>
 </g>
 <!-- low_l -->
 <g id="node3" class="node">
@@ -42,10 +42,10 @@
 <!-- vop_l&#45;&gt;low_l -->
 <g id="edge2" class="edge">
 <title>vop_l&#45;&gt;low_l</title>
-<path fill="none" stroke="#6c6c74" d="M822.24,-812.65C806.36,-796.29 783.94,-773.2 766.84,-755.58"/>
-<polygon fill="#6c6c74" stroke="#6c6c74" points="768.35,-753.62 761.72,-750.31 764.83,-757.04 768.35,-753.62"/>
-<text text-anchor="start" x="807" y="-788.2" font-family="Inter" font-size="11.00" fill="#3c3c44">A&#45;V (incluye el seudo</text>
-<text text-anchor="start" x="846" y="-776.2" font-family="Inter" font-size="11.00" fill="#3c3c44">A&#45;A&#45;V)</text>
+<path fill="none" stroke="#6c6c74" d="M821.9,-812.64C815.88,-807.68 809.61,-802.28 804,-797 790.06,-783.89 775.48,-768.24 763.96,-755.36"/>
+<polygon fill="#6c6c74" stroke="#6c6c74" points="765.7,-753.64 759.22,-750.03 762.04,-756.89 765.7,-753.64"/>
+<text text-anchor="start" x="804" y="-788.2" font-family="Inter" font-size="11.00" fill="#3c3c44">A&#45;V (incluye el seudo V&#45;A&#45;</text>
+<text text-anchor="start" x="862.5" y="-776.2" font-family="Inter" font-size="11.00" fill="#3c3c44">A&#45;V)</text>
 </g>
 <!-- noacc -->
 <g id="node4" class="node">
@@ -58,10 +58,10 @@
 <!-- vop_l&#45;&gt;noacc -->
 <g id="edge3" class="edge">
 <title>vop_l&#45;&gt;noacc</title>
-<path fill="none" stroke="#6c6c74" d="M897.43,-812.91C907.6,-808.29 917.88,-802.96 927,-797 941.9,-787.27 956.52,-774.25 968.59,-762.28"/>
-<polygon fill="#6c6c74" stroke="#6c6c74" points="970.41,-763.92 973.59,-757.22 966.93,-760.47 970.41,-763.92"/>
-<text text-anchor="start" x="957" y="-788.2" font-family="Inter" font-size="11.00" fill="#3c3c44">Las A no se aceleran a la</text>
-<text text-anchor="start" x="971.5" y="-776.2" font-family="Inter" font-size="11.00" fill="#3c3c44">LC de estimulación</text>
+<path fill="none" stroke="#6c6c74" d="M918.73,-812.99C928.7,-808.57 938.46,-803.29 947,-797 959.34,-787.92 970.13,-775.03 978.57,-762.99"/>
+<polygon fill="#6c6c74" stroke="#6c6c74" points="980.62,-764.33 982.51,-757.16 976.56,-761.58 980.62,-764.33"/>
+<text text-anchor="start" x="970" y="-788.2" font-family="Inter" font-size="11.00" fill="#3c3c44">Las A no se aceleran a la</text>
+<text text-anchor="start" x="984.5" y="-776.2" font-family="Inter" font-size="11.00" fill="#3c3c44">LC de estimulación</text>
 </g>
 <!-- term_l -->
 <g id="node5" class="node">
@@ -73,10 +73,10 @@
 <!-- vop_l&#45;&gt;term_l -->
 <g id="edge4" class="edge">
 <title>vop_l&#45;&gt;term_l</title>
-<path fill="none" stroke="#6c6c74" d="M960.51,-818.02C1113.59,-798.68 1378.77,-765.16 1534.01,-745.54"/>
-<polygon fill="#6c6c74" stroke="#6c6c74" points="1534.68,-747.93 1541.32,-744.62 1534.06,-743.07 1534.68,-747.93"/>
-<text text-anchor="start" x="1299" y="-788.2" font-family="Inter" font-size="11.00" fill="#3c3c44">La TSV se corta durante la</text>
-<text text-anchor="start" x="1334.5" y="-776.2" font-family="Inter" font-size="11.00" fill="#3c3c44">estimulación</text>
+<path fill="none" stroke="#6c6c74" d="M966.5,-817.91C1118.36,-798.58 1380.32,-765.23 1534.21,-745.63"/>
+<polygon fill="#6c6c74" stroke="#6c6c74" points="1534.82,-748.03 1541.46,-744.71 1534.21,-743.16 1534.82,-748.03"/>
+<text text-anchor="start" x="1301" y="-788.2" font-family="Inter" font-size="11.00" fill="#3c3c44">La TSV se corta durante la</text>
+<text text-anchor="start" x="1336.5" y="-776.2" font-family="Inter" font-size="11.00" fill="#3c3c44">estimulación</text>
 </g>
 <!-- ehr_l -->
 <g id="node6" class="node">

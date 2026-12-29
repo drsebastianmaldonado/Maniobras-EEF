@@ -47,7 +47,7 @@
     ev.find(e => e.t === lastA && e.ch === 'AD').tag = 'última A acelerada';
     v = ante(lastA, AH + 10);                     // el último A conduce al V: A-V
     for (let k = 0; k < 5; k++) { a = retro(v, VA); v = ante(a, AH); }   // la taquicardia retoma su ciclo
-    return { title: 'TRAV (o TRNAV): respuesta A-V', ap: true, ev, wv, flA, flV, stimEnd: 1900, verdictT: lastA + AH + 10 + HV,
+    return { title: 'TRAV (o TRNAV): respuesta V-A-V', ap: true, ev, wv, flA, flV, stimEnd: 1900, verdictT: lastA + AH + 10 + HV,
       verdict: 'Después de la última A acelerada viene un V: <b>A-V</b>. Excluye la TA.',
       why: 'La A estimulada viajó por el circuito (V → vía → A) y sigue bajando por el nodo: la taquicardia continúa con el V.' };
   }
@@ -76,8 +76,8 @@
     const f1 = lastA + 360;                       // el foco vuelve a disparar: A-A
     for (let k = 0; k < 5; k++) focusBeat(f1 + k * LC);   // el foco retoma su ciclo
     Object.assign(ev.find(e => e.t === f1 && e.ch === 'AD'), { tag: 'otra A (foco)', tagUp: true });
-    return { title: 'TA: respuesta A-A-V', focus: true, ev, wv, flA, flV, stimEnd: 2060, verdictT: f1 + AH + HV,
-      verdict: 'Después de la última A acelerada viene <b>otra A</b> y recién después el V: <b>A-A-V</b>. Es TA.',
+    return { title: 'TA: respuesta V-A-A-V', focus: true, ev, wv, flA, flV, stimEnd: 2060, verdictT: f1 + AH + HV,
+      verdict: 'Después de la última A acelerada viene <b>otra A</b> y recién después el V: <b>V-A-A-V</b>. Es TA.',
       why: 'La A estimulada subió por el nodo y no puede volver a bajar. La taquicardia sigue porque el foco auricular dispara de nuevo.' };
   }
 
@@ -989,7 +989,7 @@
       brk(sc, 'CSp', A[1] + AH + HVT, A[2], 'VA ' + va, { guide: 'VD', hot: 1, up: 1 });
       Object.assign(sc, { stimEnd: 0, verdictT: A[3] + 40,
         verdict: `Baja por el nodo (AH ${AH}) y <b>sube por una vía posteroseptal lenta</b>: VA ${va} ms, más largo que el AV (<b>RP largo</b>), con la A más precoz en el <b>ostium del SC</b>.`,
-        why: 'Es una TRAV ortodrómica: la aurícula y el ventrículo son parte del circuito. La vía conduce lento y con decremento, por eso la taquicardia es incesante y el RP es largo. Con la sobreestimulación ventricular la respuesta es A-V, como en cualquier TRAV.' });
+        why: 'Es una TRAV ortodrómica: la aurícula y el ventrículo son parte del circuito. La vía conduce lento y con decremento, por eso la taquicardia es incesante y el RP es largo. Con la sobreestimulación ventricular la respuesta es V-A-V, como en cualquier TRAV.' });
       return sc;
     }
     // EV con His refractario desde la base del VD
@@ -1019,7 +1019,7 @@
     dha: ['ΔHA', 'Medí el <b>HA</b> del último latido estimulado (del His retrógrado a la A) y comparalo con el HA de la TSV.', 'Antes de estimular, mirá el <b>HA</b> de la TSV (del His a la A).'],
     all: ['Las tres', 'Las tres mediciones salen del mismo encarrilamiento: PPI en el canal del VD, SA y VA en la AD alta y HA en el His.', 'Antes de estimular, mirá la LC, el VA y el HA de la TSV.'] };
   const ANIMS = {
-    vop: { t: 'Sobreestimulación ventricular: A-V vs A-A-V', n: 'Sobreestimulación ventricular', dur: 4200, panels: [travVop, taVop],
+    vop: { t: 'Sobreestimulación ventricular: V-A-V vs V-A-A-V', n: 'Sobreestimulación ventricular', dur: 4200, panels: [travVop, taVop],
       fases: s => s[0].focus
         ? [[0, 'Taquicardia auricular (LC 340 ms): el foco dispara y cada A conduce por el nodo. Mirá las A, H y V en el trazado.'],
            [850, 'Estimulación del VD a 300 ms (E): cada estímulo sube por la rama, el His y el nodo, y las A se aceleran a 300.'],
@@ -1405,7 +1405,7 @@
     trav: ['TRAV ortodrómica', [['Mecanismo', 'baja por el nodo y el His, sube por la vía accesoria: aurícula y ventrículo forman parte del circuito'], ['VA', '> 70 ms, RP corto (RP < PR)'], ['Secuencia A', 'excéntrica (vía libre) o concéntrica (vía septal)'], ['Relación AV', 'siempre 1:1; el bloqueo de rama del lado de la vía alarga el VA (Coumel)'], ['Adenosina', 'la termina en el nodo (termina con una A)'], ['Maniobras', 'sobreestimulación V: A-V; PPI − LC < 115 ms, SA − VA < 85 ms; la EV con His refractario adelanta la A']]],
     pjrt: ['PJRT', [['Mecanismo', 'TRAV ortodrómica por una vía decremental lenta, casi siempre posteroseptal'], ['VA', 'largo: RP > PR, P negativa en las inferiores'], ['Secuencia A', 'más precoz en el ostium del SC'], ['Relación AV', '1:1'], ['Clínica', 'incesante; puede causar miocardiopatía (taquicardiomiopatía)'], ['Maniobras', 'la EV con His refractario retrasa la A o termina la taquicardia sin A']]],
     anti: ['TRAV antidrómica por vía atriofascicular', [['Mecanismo', 'baja por la vía atriofascicular (decremental, pared libre derecha) y sube por la rama derecha, el His y el nodo'], ['QRS', 'preexcitado con morfología de BRI y transición tardía'], ['Relación AV', '1:1: la aurícula es parte del circuito'], ['Adenosina', 'la termina'], ['Maniobras', 'un EA desde la pared lateral, con el septum ya activado, adelanta el V siguiente con el mismo QRS']]],
-    ta: ['Taquicardia auricular', [['Mecanismo', 'foco auricular (automático, gatillado o microrreentrada)'], ['RP', 'largo o variable; el PR depende de la LC'], ['Secuencia A', 'según el foco (no la determina el nodo)'], ['Relación AV', 'puede seguir con bloqueo AV: el ventrículo no es necesario'], ['Adenosina', 'bloqueo AV y la TA sigue (o termina si es sensible)'], ['Maniobras', 'sobreestimulación V: A-A-V; sin VA linking']]],
+    ta: ['Taquicardia auricular', [['Mecanismo', 'foco auricular (automático, gatillado o microrreentrada)'], ['RP', 'largo o variable; el PR depende de la LC'], ['Secuencia A', 'según el foco (no la determina el nodo)'], ['Relación AV', 'puede seguir con bloqueo AV: el ventrículo no es necesario'], ['Adenosina', 'bloqueo AV y la TA sigue (o termina si es sensible)'], ['Maniobras', 'sobreestimulación V: V-A-A-V; sin VA linking']]],
     jet: ['Taquicardia de la unión (JET)', [['Mecanismo', 'foco automático en la unión AV, cerca del His'], ['QRS', 'angosto, igual al sinusal; His antes de cada V con HV normal'], ['Relación AV', 'habitualmente disociación AV con más V que A; puede tener conducción VA 1:1'], ['Adenosina', 'no la termina (puede dar bloqueo VA transitorio)'], ['Clínica', 'posoperatorio de cardiopatías congénitas y forma congénita del lactante; calentamiento y enfriamiento'], ['Estimulación', 'no se induce ni se termina con estimulación programada']]],
     tv: ['TV', [['Mecanismo', 'circuito o foco ventricular'], ['QRS', 'ancho; His después del inicio del QRS, disociado o ausente'], ['Relación VA', 'disociación VA o conducción VA variable'], ['Maniobras', 'un EA no modifica el V siguiente (salvo captura o fusión)']]],
     nvrt: ['Taquicardia por vía nodoventricular', [['Mecanismo', 'circuito entre el nodo AV y una vía nodoventricular'], ['QRS', 'angosto (ortodrómica) o preexcitado'], ['Relación VA', 'la aurícula no es necesaria: puede seguir con bloqueo VA'], ['Adenosina', 'bloqueo VA con la taquicardia que sigue; después termina'], ['Maniobras', 'la EV con His refractario puede adelantar el V siguiente sin cambiar la A']]],
