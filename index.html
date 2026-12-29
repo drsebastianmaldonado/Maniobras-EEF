@@ -463,7 +463,7 @@ try { const t = localStorage.getItem('mef_theme'); if (t === 'light' || t === 'd
 
 <div id="visor" hidden role="dialog" aria-label="Imagen ampliada"><div class="vbar"><button type="button" class="vm" aria-label="Achicar">−</button><button type="button" class="vp" aria-label="Agrandar">+</button><button type="button" class="vf">Ajustar</button><button type="button" class="vx">✕ Cerrar</button></div><div class="vbox"><img alt="Imagen ampliada"></div></div>
 <script>
-const APPV = 323;   // igual al número de CACHE_VERSION de sw.js
+const APPV = 324;   // igual al número de CACHE_VERSION de sw.js
 try { document.getElementById('verPie').textContent = 'versión ' + APPV; } catch (e) {}
 // ===============================================================================================================
 // Referencias. "propia" = artículo del material base; las demás se citan a través de esas revisiones.
@@ -2048,7 +2048,7 @@ const N = {
     { t: 'Angosto', go: 'av' },
     { t: 'Ancho con HV normal', s: 'His antes de cada V, con HV igual o mayor que en sinusal: aberrancia, bloqueo de rama de base o reentrada rama-rama', go: 'wh' },
     { t: 'Ancho con HV corto o negativo', s: 'His después del inicio del QRS: preexcitación o TV', go: 'pw1' }] },
-  av: { q: '¿Qué relación AV tiene la taquicardia?', help: 'Contá A y V en el His y en el SC durante varios ciclos. Si todavía no la indujiste, empezá por el estudio basal.', man: ['pre', 'basal', 'ado'], opts: [
+  av: { q: '¿Qué relación AV tiene la taquicardia?', help: 'Contá A y V en el His y en el SC durante varios ciclos. Si en algún momento aparece bloqueo VA con la TSV que sigue (aunque después vuelva a 1:1), elegí «Más V que A»: es la mejor pista de una vía nodoventricular. Si todavía no la indujiste, empezá por el estudio basal.', man: ['pre', 'basal', 'ado'], opts: [
     { t: '1:1', s: 'Una A por cada V', go: 'seq' },
     { t: 'Más A que V', s: 'Bloqueo AV y la taquicardia sigue (espontáneo o con adenosina)', go: 'atb' },
     { t: 'Más V que A', s: 'Bloqueo VA o disociación', go: 'vgta' },
@@ -2128,7 +2128,7 @@ const N = {
     { t: 'Por otra vía', s: 'Secuencia retrógrada excéntrica, distinta de la inserción de la vía anterógrada', go: 'L_antid2' }] },
 
   // ---------- VA ≤ 70 ms
-  vop_t: { q: 'Sobreestimulación ventricular: ¿qué respuesta obtenés al cortar?', help: 'Con VA ≤ 70 ms la TRAV está excluida. La pregunta es TRNAV típica vs TA septal (rara), y en niños, la taquicardia de la unión. Si es V-A-V, en el paso siguiente usás el resto de la tira: fusión, His, PPI−LC y SA−VA.', man: ['vop'], opts: VOP_OPTS('P_avnrt_t', 't').map((o, i) => i === 1 ? Object.assign({}, o, { go: 'enc_t' }) : o) },
+  vop_t: { q: 'Sobreestimulación ventricular: ¿qué respuesta obtenés al cortar?', help: 'Con VA ≤ 70 ms la TRAV está excluida. La pregunta es TRNAV típica vs TA septal (rara), y en niños, la taquicardia de la unión. Si es V-A-V, en el paso siguiente usás el resto de la tira: fusión, His, PPI−LC y SA−VA.', man: ['vop'], opts: VOP_OPTS('P_avnrt_t', 't').map((o, i) => i === 1 ? Object.assign({}, o, { go: 'enc_t' }) : o).concat([{ t: 'V-V-A', s: 'Después del último V estimulado viene otro V antes de la A: el estímulo llegó a la A recién un ciclo después (VPP 100 % para vía nodoventricular, Nagashima)', go: 'L_nvrt' }]) },
   enc_t: { q: 'Respuesta V-A-V: ¿qué más muestra el mismo encarrilamiento?', help: 'Medí en la misma tira: fusión del QRS durante la estimulación; el His (¿ortodrómico, con la misma secuencia que en la TSV, o retrógrado?); el PPI−LC en el canal del VD (corregido por el aumento del AH del primer latido de retorno: cPPI) y el SA−VA en la AD alta. Con VA ≤ 70 ms la TRAV ya está excluida: estos datos separan la TRNAV típica de la vía nodoventricular, en la que el ventrículo forma parte del circuito.', man: ['vop', 'ppi', 'sava', 'hisorto'], opts: [
     { t: 'El ventrículo está lejos del circuito', s: 'Sin fusión, His retrógrado, PPI−LC > 115 ms (en niños, cPPI−LC > 95) y SA−VA > 85 ms', go: 'P_avnrt_t' },
     { t: 'El ventrículo forma parte del circuito', s: 'Fusión constante del QRS o His ortodrómico (misma secuencia que en la TSV)', go: 'L_nvrt' },
@@ -2193,12 +2193,17 @@ const N = {
     { t: 'Entre 20 y 40 ms', go: 'L_long', set: { up: 'gris' } }] },
 
   // ---------- V > A
-  vgta: { q: 'TSV con bloqueo VA: ¿una EV con His refractario modifica el siguiente His, o la sobreestimulación del VD muestra signos de vía?', help: 'Diferencial: TRNAV con bloqueo del haz común superior, taquicardia de la unión y vía nodoventricular o nodofascicular (36 % en la serie de Nagashima). Pistas a favor de la vía: una sola TSV inducible, bloqueo VA tipo Wenckebach y HH estable a pesar del bloqueo.', man: ['ehr', 'hisorto', 'ppi'], opts: [
-    { t: 'Hay signos de vía', s: 'La EV-HR adelanta o retrasa el His, o termina la TSV; o con la sobreestimulación del VD: His ortodrómico, respuesta V-V-A o PPI−LC ≤ 125 ms', go: 'nv' },
-    { t: 'Nada de eso: EV-HR sin efecto, PPI−LC largo, His antidrómico', s: 'A favor de TRNAV o taquicardia de la unión, sobre todo si se inducen varias TSV o el HH se alarga después del bloqueo VA', go: 'jt2v' }] },
-  nv: { q: '¿Hay fusión del QRS constante al encarrilar desde el ventrículo?', man: ['vop', 'conc', 'dha'], opts: [
-    { t: 'Sí', go: 'L_nvrt' },
-    { t: 'No, o el HA de la TSV es mayor que el HA estimulando el VD', go: 'L_nfrt_dis' }] },
+  vgta: { q: 'TSV con bloqueo VA: ¿qué muestran la inducción y el bloqueo?', help: 'Diferencial: TRNAV con bloqueo del haz común superior, taquicardia de la unión y vía nodoventricular o nodofascicular. En la serie de Nagashima (25 TSV con bloqueo VA) el 36 % fue por una vía nodoventricular o nodofascicular, y el bloqueo VA tipo Wenckebach fue lo habitual en ellas (78 %). Mirá cuántas TSV distintas se inducen y el H-H del latido que sigue al bloqueo VA.', man: ['basal', 'ehr'], opts: [
+    { t: 'Se inducen varias TSV con distinto VA', s: 'Nunca fue una vía en la serie de Nagashima (VPN 100 %): a favor de TRNAV', go: 'P_ucp_v' },
+    { t: 'Una sola TSV, bloqueo VA tipo Wenckebach y H-H estable después del bloqueo', s: 'A favor de una vía nodoventricular o nodofascicular (VPP ≈ 70 % cada dato): confirmalo con maniobras', go: 'vgta_m' },
+    { t: 'Una sola TSV con otro patrón, o no lo sé', s: 'El H-H se alarga ≥ 10 ms después del bloqueo (79 % de las TRNAV, 22 % de las vías), bloqueo Mobitz II o 2:1', go: 'vgta_m' }] },
+  P_ucp_v: { pre: true, q: 'Diagnóstico más probable: TRNAV con bloqueo VA', dx: 'TRNAV con bloqueo del haz común superior', why: ['Se inducen varias TSV con distinto VA: en la serie de Nagashima esto pasó en el 75 % de las TRNAV con bloqueo VA y en ninguna taquicardia por vía nodoventricular o nodofascicular.', 'El bloqueo VA con la TSV que sigue excluye la TRAV.'], alt: 'Si el H-H se mantiene estable después del bloqueo y el bloqueo es tipo Wenckebach, o en un lactante o en el posoperatorio (JET), confirmalo con maniobras. Una vía nodoventricular espectadora puede coexistir con la TRNAV.', opts: [{ t: 'Lo tomo como diagnóstico más probable', go: 'L_avnrt_vab' }, { t: 'Sigo sospechando otro mecanismo', s: 'EV con His refractario y sobreestimulación del VD', go: 'vgta_m' }] },
+  vgta_m: { q: 'TSV con bloqueo VA: ¿una EV con His refractario modifica el His siguiente, o la sobreestimulación del VD muestra signos de vía?', help: 'EV con His refractario: dentro de los 30 ms del His esperado; es positiva si adelanta o retrasa el His ≥ 10 ms o termina la TSV. Sobreestimulación del VD a 10–30 ms menos que la LC: con bloqueo VA el encarrilamiento se confirma por la fusión constante del QRS. Con bloqueo VA el SA−VA no sirve (el VA es un seudointervalo) y en un 20 % la sobreestimulación no es interpretable (termina la TSV o hay disociación VA). Ojo: una EV-HR que retrasa el His recién un ciclo después, con PPI−LC largo e His antidrómico, corresponde a una vía espectadora.', man: ['ehr', 'hisorto', 'ppi'], opts: [
+    { t: 'Hay signos de vía', s: 'EV-HR que adelanta o retrasa el His ≥ 10 ms o termina la TSV; o con la sobreestimulación del VD: His ortodrómico, respuesta V-V-A, PPI−LC ≤ 115–125 ms o cPPI−LC ≤ 110 ms (VPP 100 % cada uno)', go: 'nv' },
+    { t: 'Nada de eso', s: 'EV-HR sin efecto (o retrasa el His un ciclo después), PPI−LC > 125 ms, His antidrómico y respuesta V-A-V: a favor de TRNAV o taquicardia de la unión', go: 'jt2v' }] },
+  nv: { q: '¿Hay fusión del QRS constante al encarrilar desde el ventrículo?', help: 'La fusión indica que el ventrículo es parte del circuito (vía nodoventricular). En la serie de Nagashima, un PPI−LC ≤ 125 ms fue siempre nodoventricular; las nodofasciculares, cuyo circuito queda dentro del sistema His-Purkinje, tuvieron PPI−LC > 125 ms.', man: ['vop', 'conc', 'dha'], opts: [
+    { t: 'Sí', s: 'Habitualmente con PPI−LC ≤ 125 ms', go: 'L_nvrt' },
+    { t: 'No, o el HA de la TSV es mayor que el HA estimulando el VD', s: 'Habitualmente con PPI−LC > 125 ms', go: 'L_nfrt_dis' }] },
   noacc: { q: 'Las A no se aceleran: ¿una EV con His refractario termina la TSV sin activar la A?', help: 'Si la ventricular no se vincula a la aurícula pero una EV-HR igual corta la TSV, hay una vía cerca del circuito que no lo integra.', man: ['ehr', 'vop'], opts: [
     { t: 'Sí, de forma reproducible', go: 'L_nvbys' },
     { t: 'No', go: 'L_atprob' }] },
@@ -2377,7 +2382,7 @@ MANIOBRAS('atb2', 'Bloqueo AV no concluyente: ¿qué maniobra hacés?', '', [
     { t: 'Bloqueo AV y la taquicardia auricular sigue', go: 'L_at_bl' },
     { t: 'Termina con una A (bloqueo nodal)', s: 'A favor de TRNAV; algunas TA sensibles a adenosina también terminan', go: 'L_avnrt_21' }] },
   { k: 'vop', t: 'Sobreestimulación ventricular (en un tramo 1:1)', q: 'Sobreestimulación ventricular en un tramo 1:1: ¿qué respuesta obtenés al cortar?', man: ['vop'], opts: [
-    { t: 'A-V', go: 'L_avnrt_21' },
+    { t: 'V-A-V', go: 'L_avnrt_21' },
     { t: 'V-A-A-V', go: 'L_at_bl' }] },
   { k: 'aop', t: 'Sobreestimulación auricular', q: 'Sobreestimulación auricular: ¿cómo es el VA del primer latido de retorno?', man: ['aop'], opts: [
     { t: 'VA linking (VA del retorno igual al de la TSV)', go: 'L_avnrt_21' },
@@ -2628,7 +2633,7 @@ document.addEventListener('click', async e => {
 // ---------- del resultado del algoritmo a la animación del mecanismo (lista revisada a mano)
 const LEAF_ANIM = { L_pseudo_t: ['aop_0'], L_pseudo: ['aop_0', 'pjrt_circ'], L_at_ecc: ['aop_1'], L_avnrt_ucp: ['aop_0', 'eha_0'], L_pjrt_p: ['pjrt_circ', 'ehr_pjrt'], L_pjrt_r: ['pjrt_circ', 'ehr_pjrt'], L_ecc_link: ['basal_travl', 'aop_0'], L_pseudo_e: ['aop_0', 'basal_travl'], L_at: ['vop_1'], L_at_l: ['vop_1', 'aop_1'], L_at_bl: ['ado_ta'], L_atdesc: ['basal_ta', 'vop_1'], L_atprob: ['aop_1'], L_atblock: ['basal_ta'],
   L_avnrt_t: ['ppi_1', 'eha_0'], L_avnrt_a: ['ppi_1', 'diff_1'], L_avnrt_vab: ['eha_0'], L_jet: ['eha_1', 'ado_jet'], L_jetind: ['eha_0', 'eha_1'], L_jet_p: ['eha_1'], L_notat_t: ['ppi_1', 'eha_0'],
-  L_avrt_s: ['ppi_0', 'ehr_0'], L_avrt_free: ['basal_travl', 'basal_coumel'], L_avrt_gen: ['vop_0', 'ehr_0'], L_nvrt: ['ado_nv'], L_twin: ['twin_tsv'],
+  L_avrt_s: ['ppi_0', 'ehr_0'], L_avrt_free: ['basal_travl', 'basal_coumel'], L_avrt_gen: ['vop_0', 'ehr_0'], L_nvrt: ['nvvop_0', 'ado_nv'], L_twin: ['twin_tsv'],
   L_mahaim: ['preex_0'], L_pwind: ['preex_0'], L_pwvt: ['preex_1'], L_dfire: ['dfire', 'pre_dual'], L_bbr: ['bbr_tv', 'bbr_ppi'], L_tvf: ['tvf_circ', 'tvfabl_rf'] };
 function animLinks(L, id) {
   if (!window.ANIM_IDS || !LEAF_ANIM[id]) return '';
